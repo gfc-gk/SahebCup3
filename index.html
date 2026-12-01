@@ -12,188 +12,293 @@
 *{box-sizing:border-box;margin:0;padding:0}
 
 :root{
-  --bg:#07150f;
-  --panel:#10271c;
-  --gold:#e9b943;
-  --text:#f5f5f5;
-  --muted:#aab8ae;
+--bg:#07150f;
+--panel:#10271c;
+--gold:#e9b943;
+--text:#f5f5f5;
+--muted:#aab8ae;
 }
 
 body{
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  min-height:100vh;
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+min-height:100vh;
 }
 
 .hero{
-  min-height:310px;
-  background:
-  linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.3)),
-  url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1400');
-  background-size:cover;
-  background-position:center;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:35px 15px;
+min-height:310px;
+background:
+linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.3)),
+url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1400');
+background-size:cover;
+background-position:center;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+padding:35px 15px;
 }
 
 .hero h1{
-  font-size:clamp(38px,8vw,65px);
-  color:var(--gold);
-  font-weight:900;
-  letter-spacing:3px;
+font-size:clamp(38px,8vw,65px);
+color:var(--gold);
+font-weight:900;
+letter-spacing:3px;
 }
 
-.hero h2{
-  font-size:28px;
-  margin:10px 0;
-}
-
-.hero p{
-  color:#ddd;
-  letter-spacing:2px;
-  font-size:12px;
-}
+.hero h2{font-size:28px;margin:10px 0}
+.hero p{color:#ddd;letter-spacing:2px;font-size:12px}
 
 .container{
-  max-width:760px;
-  margin:35px auto;
-  padding:0 15px 40px;
+max-width:760px;
+margin:35px auto;
+padding:0 15px 40px;
 }
 
 .card{
-  background:var(--panel);
-  border:1px solid #294536;
-  border-radius:16px;
-  padding:26px;
-  box-shadow:0 15px 40px #0005;
+background:var(--panel);
+border:1px solid #294536;
+border-radius:16px;
+padding:26px;
+box-shadow:0 15px 40px #0005;
+margin-bottom:20px;
 }
 
-.heading{
-  text-align:center;
-  margin-bottom:28px;
-}
+.heading{text-align:center;margin-bottom:25px}
+.heading h2{color:var(--gold);font-size:25px;margin-bottom:9px}
+.heading p{color:var(--muted);font-size:13px}
 
-.heading h2{
-  color:var(--gold);
-  font-size:25px;
-  margin-bottom:9px;
-}
-
-.heading p{
-  color:var(--muted);
-  font-size:13px;
+.section-title{
+color:var(--gold);
+font-size:19px;
+margin-bottom:17px;
+padding-bottom:10px;
+border-bottom:1px solid #345441;
 }
 
 .group{margin-bottom:18px}
 
 label{
-  display:block;
-  margin-bottom:8px;
-  font-size:13px;
-  font-weight:bold;
+display:block;
+margin-bottom:8px;
+font-size:13px;
+font-weight:bold;
 }
 
 input,select,textarea{
-  width:100%;
-  padding:14px;
-  background:#081b11;
-  border:1px solid #345441;
-  border-radius:8px;
-  color:white;
-  font-size:14px;
-  outline:none;
+width:100%;
+padding:14px;
+background:#081b11;
+border:1px solid #345441;
+border-radius:8px;
+color:white;
+font-size:14px;
+outline:none;
 }
 
 input:focus,select:focus,textarea:focus{
-  border-color:var(--gold);
+border-color:var(--gold);
 }
 
 input[type=file]{padding:12px}
 
-textarea{
-  min-height:95px;
-  resize:vertical;
-}
+textarea{min-height:95px;resize:vertical}
 
 .grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:15px;
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+}
+
+.info-panel{
+background:#091c12;
+border:1px solid #3c6249;
+border-radius:12px;
+padding:20px;
+margin-bottom:20px;
+}
+
+.info-row{
+display:flex;
+justify-content:space-between;
+gap:12px;
+padding:11px 0;
+border-bottom:1px solid #294536;
+font-size:14px;
+}
+
+.info-row:last-child{border:0}
+.info-row span:first-child{color:#aab8ae}
+.info-row strong{text-align:right;color:white}
+
+.fee-box{
+text-align:center;
+background:linear-gradient(135deg,#3a2c0d,#172719);
+border:1px solid var(--gold);
+border-radius:13px;
+padding:23px;
+margin-bottom:20px;
+}
+
+.fee-box p{color:#ddd;font-size:13px}
+.fee-box h2{
+font-size:40px;
+color:var(--gold);
+margin:8px 0;
+}
+
+.notice{
+padding:16px;
+border-radius:10px;
+background:#172b20;
+border-left:4px solid var(--gold);
+margin-bottom:15px;
+font-size:13px;
+line-height:1.8;
+color:#e2e9e4;
+}
+
+.warning{
+background:#332817;
+border-left:4px solid #e9a943;
+}
+
+.refund{
+background:#2d2115;
+border-left:4px solid #e9b943;
+}
+
+.calendar-info{
+color:var(--muted);
+font-size:12px;
+line-height:1.7;
+margin-bottom:15px;
+}
+
+.date-list{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+
+.date-option{
+display:flex;
+align-items:center;
+gap:10px;
+background:#081b11;
+border:1px solid #345441;
+border-radius:8px;
+padding:13px;
+cursor:pointer;
+}
+
+.date-option input{
+width:17px;
+height:17px;
+accent-color:var(--gold);
+flex-shrink:0;
+}
+
+.date-option span{
+font-size:13px;
+line-height:1.5;
+}
+
+.empty-calendar{
+text-align:center;
+padding:20px;
+background:#081b11;
+border-radius:9px;
+color:#d4c18b;
+font-size:13px;
+line-height:1.8;
 }
 
 .photo-box{
-  text-align:center;
-  border:1px dashed #b38c34;
-  padding:20px;
-  border-radius:10px;
-  background:#0a1c12;
+text-align:center;
+border:1px dashed #b38c34;
+padding:20px;
+border-radius:10px;
+background:#0a1c12;
 }
 
 #preview{
-  width:125px;
-  height:125px;
-  object-fit:cover;
-  border-radius:50%;
-  border:3px solid var(--gold);
-  margin-bottom:12px;
-  display:none;
+width:125px;
+height:125px;
+object-fit:cover;
+border-radius:50%;
+border:3px solid var(--gold);
+margin-bottom:12px;
+display:none;
+}
+
+.agreement{
+display:flex;
+align-items:flex-start;
+gap:11px;
+background:#091c12;
+border:1px solid #42604b;
+padding:16px;
+border-radius:10px;
+margin-top:20px;
+}
+
+.agreement input{
+width:19px;
+height:19px;
+margin-top:2px;
+accent-color:var(--gold);
+flex-shrink:0;
+}
+
+.agreement label{
+font-size:13px;
+line-height:1.7;
+font-weight:normal;
+margin:0;
 }
 
 .submit{
-  width:100%;
-  border:0;
-  border-radius:9px;
-  padding:17px;
-  background:var(--gold);
-  color:#151515;
-  font-size:16px;
-  font-weight:900;
-  cursor:pointer;
-  margin-top:10px;
+width:100%;
+border:0;
+border-radius:9px;
+padding:17px;
+background:var(--gold);
+color:#151515;
+font-size:16px;
+font-weight:900;
+cursor:pointer;
+margin-top:20px;
 }
 
-.submit:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
+.submit:disabled{opacity:.5;cursor:not-allowed}
 
 #message{
-  display:none;
-  margin-top:18px;
-  padding:15px;
-  border-radius:9px;
-  text-align:center;
-  line-height:1.7;
-  overflow-wrap:anywhere;
-  font-size:14px;
+display:none;
+margin-top:18px;
+padding:15px;
+border-radius:9px;
+text-align:center;
+line-height:1.7;
+overflow-wrap:anywhere;
+font-size:14px;
 }
 
-.success{
-  display:block!important;
-  background:#17482d;
-  color:#b5ffc6;
-}
-
-.error{
-  display:block!important;
-  background:#5a2222;
-  color:#ffd0d0;
-}
+.success{display:block!important;background:#17482d;color:#b5ffc6}
+.error{display:block!important;background:#5a2222;color:#ffd0d0}
 
 .footer{
-  text-align:center;
-  padding:25px;
-  color:#85958a;
-  font-size:12px;
+text-align:center;
+padding:25px;
+color:#85958a;
+font-size:12px;
 }
 
 @media(max-width:550px){
-  .grid{grid-template-columns:1fr}
-  .card{padding:19px}
+.grid{grid-template-columns:1fr}
+.card{padding:19px}
+.date-list{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -201,21 +306,141 @@ textarea{
 <body>
 
 <header class="hero">
-  <div>
-    <p>OFFICIAL CRICKET TOURNAMENT</p>
-    <h1>SAHEB CUP</h1>
-    <h2>SEASON 3</h2>
-    <p>PLAYER REGISTRATION PORTAL</p>
-  </div>
+<div>
+<p>OFFICIAL CRICKET TOURNAMENT</p>
+<h1>SAHEB CUP</h1>
+<h2>SEASON 3</h2>
+<p>PLAYER REGISTRATION PORTAL</p>
+</div>
 </header>
 
 <main class="container">
 
+<!-- TOURNAMENT INFORMATION -->
+
 <div class="card">
 
 <div class="heading">
-  <h2>PLAYER REGISTRATION</h2>
-  <p>Register yourself for Saheb Cup Season 3</p>
+<h2>TOURNAMENT INFORMATION</h2>
+<p>Please read all tournament details before registration</p>
+</div>
+
+<div class="info-panel">
+
+<div class="info-row">
+<span>Tournament</span>
+<strong>SAHEB CUP SEASON 3</strong>
+</div>
+
+<div class="info-row">
+<span>Organizer</span>
+<strong>GFC</strong>
+</div>
+
+<div class="info-row">
+<span>Tournament Type</span>
+<strong id="tournamentTypeView"></strong>
+</div>
+
+<div class="info-row">
+<span>Expected Start Date</span>
+<strong id="startDateView"></strong>
+</div>
+
+<div class="info-row">
+<span>Expected End Date</span>
+<strong id="endDateView"></strong>
+</div>
+
+<div class="info-row">
+<span>Registration Status</span>
+<strong>OPEN</strong>
+</div>
+
+</div>
+
+<div class="fee-box">
+<p>PLAYER REGISTRATION FEE</p>
+<h2>₹50/-</h2>
+<p>Payment will be collected after tournament date confirmation and admin approval.</p>
+</div>
+
+<div class="notice">
+<strong>REGISTRATION & PAYMENT PROCESS</strong><br><br>
+1. Submit your player registration form.<br>
+2. Admin will review and approve your application.<br>
+3. Payment will be collected only after the tournament date is officially confirmed.<br>
+4. Your registration will become finally confirmed after payment verification by the administration.
+</div>
+
+<div class="notice warning">
+<strong>IMPORTANT NOTICE</strong><br>
+Submitting the registration form does not mean that your participation is finally confirmed. Final confirmation will be provided by the tournament administration.
+</div>
+
+</div>
+
+<!-- AVAILABILITY -->
+
+<div class="card">
+
+<h2 class="section-title">PLAYER AVAILABILITY</h2>
+
+<p class="calendar-info">
+Select ONLY those tournament dates on which you will NOT be available to participate.
+
+Dates not selected will be considered as your available dates.
+</p>
+
+<div id="calendarContainer">
+<div class="empty-calendar">
+Tournament dates are not yet configured.<br>
+Please check the tournament schedule after it is announced.
+</div>
+</div>
+
+</div>
+
+<!-- REFUND POLICY -->
+
+<div class="card">
+
+<h2 class="section-title">PAYMENT & REFUND POLICY</h2>
+
+<div class="notice">
+<strong>1. Registration Fee</strong><br>
+Player Registration Fee is ₹50/-.
+</div>
+
+<div class="notice">
+<strong>2. Payment Confirmation</strong><br>
+Registration will first be reviewed and approved by the Admin. Payment will be collected only after the tournament date is officially confirmed.
+</div>
+
+<div class="notice refund">
+<strong>3. Absence Policy</strong><br>
+After payment confirmation, if a registered player fails to attend the playing ground on the scheduled tournament date, no refund will be provided.
+</div>
+
+<div class="notice refund">
+<strong>4. Unsold Player Refund</strong><br>
+Only a player who remains UNSOLD in the player auction will be eligible to claim a refund of the ₹50 registration fee.
+</div>
+
+<div class="notice warning">
+<strong>5. Refund Approval</strong><br>
+All refund claims will be subject to verification and approval by the tournament administration.
+</div>
+
+</div>
+
+<!-- REGISTRATION FORM -->
+
+<div class="card">
+
+<div class="heading">
+<h2>PLAYER REGISTRATION</h2>
+<p>Register yourself for Saheb Cup Season 3</p>
 </div>
 
 <form id="registrationForm">
@@ -304,8 +529,7 @@ Upload your player photograph
 </p>
 
 <input type="file" id="photo"
-accept="image/jpeg,image/png,image/webp"
-required>
+accept="image/jpeg,image/png,image/webp" required>
 
 <p style="color:#888;font-size:11px;margin-top:10px">
 JPG, PNG, WEBP | Maximum 5 MB
@@ -317,6 +541,13 @@ JPG, PNG, WEBP | Maximum 5 MB
 <label>Additional Information</label>
 <textarea id="info" maxlength="1000"
 placeholder="Additional information..."></textarea>
+</div>
+
+<div class="agreement">
+<input type="checkbox" id="policyAgree" required>
+<label for="policyAgree">
+I have read and agree to the Tournament Information, Registration Process, Payment Rules and Refund Policy of SAHEB CUP SEASON 3. I understand that my registration will only be finally confirmed after Admin approval, tournament date confirmation and payment verification.
+</label>
 </div>
 
 <button class="submit" id="submitBtn" type="submit">
@@ -338,6 +569,20 @@ Organized by GFC
 <script>
 
 // ===================================
+// TOURNAMENT CONFIGURATION
+// ===================================
+
+// EDIT THESE DETAILS BEFORE PUBLISHING
+
+const TOURNAMENT_TYPE = "Cricket Player Auction Tournament";
+
+// Add actual tentative dates in YYYY-MM-DD format.
+// Example: "2027-01-10"
+
+const TOURNAMENT_START_DATE = "";
+const TOURNAMENT_END_DATE = "";
+
+// ===================================
 // SUPABASE CONNECTION
 // ===================================
 
@@ -346,8 +591,8 @@ const SUPABASE_URL = "https://iockdtsihfruxhlcuauv.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_wy1lKGOXAc6z4XZeiXVgLw_s9Wu7s3D";
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
+SUPABASE_URL,
+SUPABASE_ANON_KEY
 );
 
 // ===================================
@@ -363,21 +608,117 @@ const message = document.getElementById("message");
 let previewUrl = null;
 
 // ===================================
+// TOURNAMENT DETAILS
+// ===================================
+
+document.getElementById("tournamentTypeView").textContent =
+TOURNAMENT_TYPE;
+
+function formatDate(date){
+const d = new Date(date + "T00:00:00");
+return d.toLocaleDateString("en-IN",{
+day:"2-digit",
+month:"short",
+year:"numeric"
+});
+}
+
+document.getElementById("startDateView").textContent =
+TOURNAMENT_START_DATE
+? formatDate(TOURNAMENT_START_DATE)
+: "To Be Announced";
+
+document.getElementById("endDateView").textContent =
+TOURNAMENT_END_DATE
+? formatDate(TOURNAMENT_END_DATE)
+: "To Be Announced";
+
+// ===================================
+// AVAILABILITY CALENDAR
+// ===================================
+
+const calendarContainer =
+document.getElementById("calendarContainer");
+
+function createCalendar(){
+
+if(!TOURNAMENT_START_DATE || !TOURNAMENT_END_DATE){
+return;
+}
+
+const start = new Date(TOURNAMENT_START_DATE + "T00:00:00");
+const end = new Date(TOURNAMENT_END_DATE + "T00:00:00");
+
+if(
+isNaN(start.getTime()) ||
+isNaN(end.getTime()) ||
+end < start ||
+start.getFullYear() !== end.getFullYear() ||
+(end - start) / 86400000 > 60
+){
+calendarContainer.innerHTML =
+'<div class="empty-calendar">Invalid tournament date configuration. Please contact administration.</div>';
+return;
+}
+
+let html = '<div class="date-list">';
+
+let current = new Date(start);
+let count = 0;
+
+while(current <= end){
+
+const iso = [
+current.getFullYear(),
+String(current.getMonth()+1).padStart(2,"0"),
+String(current.getDate()).padStart(2,"0")
+].join("-");
+
+const formatted = current.toLocaleDateString("en-IN",{
+weekday:"short",
+day:"2-digit",
+month:"short",
+year:"numeric"
+});
+
+html += `
+<label class="date-option">
+<input type="checkbox" class="unavailableDate"
+value="${iso}">
+<span>${formatted}</span>
+</label>
+`;
+
+current.setDate(current.getDate()+1);
+count++;
+}
+
+html += '</div>';
+
+calendarContainer.innerHTML = html;
+
+if(count === 0){
+calendarContainer.innerHTML =
+'<div class="empty-calendar">No tournament dates available.</div>';
+}
+}
+
+createCalendar();
+
+// ===================================
 // MESSAGE FUNCTION
 // ===================================
 
 function showMessage(text,success){
 
-  message.className = success ? "success" : "error";
+message.className = success ? "success" : "error";
+message.textContent = text;
+message.style.display = "block";
 
-  message.textContent = text;
-
-  message.style.display = "block";
-
-  message.scrollIntoView({
-    behavior:"smooth",
-    block:"center"
-  });
+message.scrollIntoView({
+behavior:"smooth",
+block:"center"
+});
 }
 
 // ===================================
@@ -386,38 +727,38 @@ function showMessage(text,success){
 
 photoInput.addEventListener("change",function(){
 
-  const file = this.files[0];
+const file = this.files[0];
 
-  if(previewUrl){
-    URL.revokeObjectURL(previewUrl);
-    previewUrl = null;
-  }
+if(previewUrl){
+URL.revokeObjectURL(previewUrl);
+previewUrl = null;
+}
 
-  preview.style.display = "none";
+preview.style.display = "none";
 
-  if(!file) return;
+if(!file) return;
 
-  const allowed = [
-    "image/jpeg",
-    "image/png",
-    "image/webp"
-  ];
+const allowed = [
+"image/jpeg",
+"image/png",
+"image/webp"
+];
 
-  if(!allowed.includes(file.type)){
-    this.value = "";
-    showMessage("Only JPG, PNG and WEBP photos are allowed.",false);
-    return;
-  }
+if(!allowed.includes(file.type)){
+this.value = "";
+showMessage("Only JPG, PNG and WEBP photos are allowed.",false);
+return;
+}
 
-  if(file.size > 5 * 1024 * 1024){
-    this.value = "";
-    showMessage("Photo must be under 5 MB.",false);
-    return;
-  }
+if(file.size > 5 * 1024 * 1024){
+this.value = "";
+showMessage("Photo must be under 5 MB.",false);
+return;
+}
 
-  previewUrl = URL.createObjectURL(file);
-  preview.src = previewUrl;
-  preview.style.display = "inline-block";
+previewUrl = URL.createObjectURL(file);
+preview.src = previewUrl;
+preview.style.display = "inline-block";
 
 });
 
@@ -427,141 +768,168 @@ photoInput.addEventListener("change",function(){
 
 form.addEventListener("submit",async function(e){
 
-  e.preventDefault();
+e.preventDefault();
 
-  message.style.display = "none";
+message.style.display = "none";
 
-  if(
-    SUPABASE_URL.includes("YOUR_") ||
-    SUPABASE_ANON_KEY.includes("YOUR_")
-  ){
-    showMessage("Please configure your Supabase URL and Publishable Key first.",false);
-    return;
-  }
+if(
+SUPABASE_URL.includes("YOUR_") ||
+SUPABASE_ANON_KEY.includes("YOUR_")
+){
+showMessage("Please configure your Supabase URL and Publishable Key first.",false);
+return;
+}
 
-  const name = document.getElementById("name").value.trim();
-  const father = document.getElementById("father").value.trim();
-  const mobile = document.getElementById("mobile").value.trim();
-  const dob = document.getElementById("dob").value || null;
-  const address = document.getElementById("address").value.trim();
-  const position = document.getElementById("position").value;
-  const batting = document.getElementById("batting").value;
-  const bowling = document.getElementById("bowling").value;
-  const info = document.getElementById("info").value.trim();
-  const file = photoInput.files[0];
+const name = document.getElementById("name").value.trim();
+const father = document.getElementById("father").value.trim();
+const mobile = document.getElementById("mobile").value.trim();
+const dob = document.getElementById("dob").value || null;
+const address = document.getElementById("address").value.trim();
+const position = document.getElementById("position").value;
+const batting = document.getElementById("batting").value;
+const bowling = document.getElementById("bowling").value;
+const info = document.getElementById("info").value.trim();
+const file = photoInput.files[0];
 
-  if(!/^[0-9]{10}$/.test(mobile)){
-    showMessage("Enter a valid 10 digit mobile number.",false);
-    return;
-  }
+const policyAgreed =
+document.getElementById("policyAgree").checked;
 
-  if(!file){
-    showMessage("Please select your player photo.",false);
-    return;
-  }
+const unavailableDates = [
+...document.querySelectorAll(".unavailableDate:checked")
+].map(el=>el.value);
 
-  if(file.size > 5 * 1024 * 1024){
-    showMessage("Photo must be under 5 MB.",false);
-    return;
-  }
+if(!/^[0-9]{10}$/.test(mobile)){
+showMessage("Enter a valid 10 digit mobile number.",false);
+return;
+}
 
-  btn.disabled = true;
-  btn.textContent = "PLEASE WAIT...";
+if(!file){
+showMessage("Please select your player photo.",false);
+return;
+}
 
-  let uploadedPath = null;
+if(file.size > 5 * 1024 * 1024){
+showMessage("Photo must be under 5 MB.",false);
+return;
+}
 
-  try{
+if(!policyAgreed){
+showMessage("Please accept the Payment and Refund Policy.",false);
+return;
+}
 
-    // Check Supabase connection
-    const {error:authError} = await db.auth.getSession();
+btn.disabled = true;
+btn.textContent = "PLEASE WAIT...";
 
-    if(authError) throw authError;
+let uploadedPath = null;
 
-    // Create unique file name
-    const extension = {
-      "image/jpeg":"jpg",
-      "image/png":"png",
-      "image/webp":"webp"
-    }[file.type];
+try{
 
-    if(!extension){
-      throw new Error("Invalid photo format.");
-    }
+const {error:authError} =
+await db.auth.getSession();
 
-    const filePath =
-      "registrations/" +
-      crypto.randomUUID() +
-      "." + extension;
+if(authError) throw authError;
 
-    // Upload player photo
-    const {data:uploadData,error:uploadError} =
-      await db.storage
-      .from("player-photos")
-      .upload(filePath,file,{
-        contentType:file.type,
-        upsert:false
-      });
+const extension = {
+"image/jpeg":"jpg",
+"image/png":"png",
+"image/webp":"webp"
+}[file.type];
 
-    if(uploadError) throw uploadError;
+if(!extension){
+throw new Error("Invalid photo format.");
+}
 
-    uploadedPath = uploadData.path;
+const filePath =
+"registrations/" +
+crypto.randomUUID() +
+"." + extension;
 
-    // Insert player details
-    // IMPORTANT: No SELECT or RETURNING is requested.
+// UPLOAD PHOTO
 
-    const {error:insertError} = await db
-      .from("players")
-      .insert({
-        full_name:name,
-        father_name:father || null,
-        mobile:mobile,
-        address:address,
-        date_of_birth:dob,
-        position:position,
-        batting_style:batting || null,
-        bowling_style:bowling || null,
-        photo_path:uploadedPath,
-        additional_info:info || null,
-        status:"pending"
-      });
+const {data:uploadData,error:uploadError} =
+await db.storage
+.from("player-photos")
+.upload(filePath,file,{
+contentType:file.type,
+upsert:false
+});
 
-    if(insertError){
-      console.error("DATABASE INSERT ERROR:",insertError);
-      throw insertError;
-    }
+if(uploadError) throw uploadError;
 
-    // Success
-    showMessage(
-      "REGISTRATION SUCCESSFUL! Your application has been submitted and is pending approval.",
-      true
-    );
+uploadedPath = uploadData.path;
 
-    form.reset();
+// SAVE AVAILABILITY AND POLICY IN ADDITIONAL INFO
 
-    preview.style.display = "none";
+const availabilityText = unavailableDates.length
+? unavailableDates.map(formatDate).join(", ")
+: "No unavailable dates reported.";
 
-    if(previewUrl){
-      URL.revokeObjectURL(previewUrl);
-      previewUrl = null;
-    }
+const combinedInfo = [
+info,
+"",
+"===== SAHEB CUP SEASON 3 REGISTRATION DETAILS =====",
+"Unavailable Dates: " + availabilityText,
+"Registration Fee: Rs. 50",
+"Policy Agreement: Accepted",
+"Payment: Pending Admin Approval and Tournament Date Confirmation",
+"Registration Confirmation: Pending Payment Verification"
+].filter(Boolean).join("\n");
 
-  }catch(error){
+// INSERT PLAYER
 
-    console.error("REGISTRATION ERROR:",error);
+const {error:insertError} = await db
+.from("players")
+.insert({
+full_name:name,
+father_name:father || null,
+mobile:mobile,
+address:address,
+date_of_birth:dob,
+position:position,
+batting_style:batting || null,
+bowling_style:bowling || null,
+photo_path:uploadedPath,
+additional_info:combinedInfo,
+status:"pending"
+});
 
-    showMessage(
-      "Registration failed: " +
-      (error.message || "Unknown error") +
-      ". Please contact tournament administration.",
-      false
-    );
+if(insertError){
+console.error("DATABASE INSERT ERROR:",insertError);
+throw insertError;
+}
 
-  }finally{
+showMessage(
+"REGISTRATION SUCCESSFUL!\n\nYour application has been submitted successfully and is pending Admin approval.\n\nRegistration Fee: Rs. 50/-\n\nPayment will be collected only after Admin approval and official tournament date confirmation.\n\nYour final participation confirmation will be provided after payment verification.",
+true
+);
 
-    btn.disabled = false;
-    btn.textContent = "SUBMIT REGISTRATION";
+form.reset();
 
-  }
+preview.style.display = "none";
+
+if(previewUrl){
+URL.revokeObjectURL(previewUrl);
+previewUrl = null;
+}
+
+}catch(error){
+
+console.error("REGISTRATION ERROR:",error);
+
+showMessage(
+"Registration failed: " +
+(error.message || "Unknown error") +
+". Please contact tournament administration.",
+false
+);
+
+}finally{
+
+btn.disabled = false;
+btn.textContent = "SUBMIT REGISTRATION";
+
+}
 
 });
 
