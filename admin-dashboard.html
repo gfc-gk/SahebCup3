@@ -6,16 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saheb Cup Season 3 | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#07150f;--sidebar:#0b2016;--panel:#10271c;--gold:#e9b943;--muted:#aab8ae;--line:#294536}
 body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100vh}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
 .topbar{height:68px;background:#0a1d13;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:5}
-.brand{font-weight:900;letter-spacing:1px}.brand span{color:var(--gold)}
+.brand{font-weight:900;letter-spacing:1px}
+.brand span{color:var(--gold)}
 .top-actions{display:flex;gap:10px;align-items:center}
 .btn{border:0;border-radius:7px;padding:10px 13px;font-size:12px;font-weight:800}
-.gold{background:var(--gold);color:#171717}.dark{background:#1b3828;color:#fff;border:1px solid #45634f}.danger{background:#6b2929;color:#fff}.green{background:#176b43;color:#fff}
+.gold{background:var(--gold);color:#171717}
+.dark{background:#1b3828;color:#fff;border:1px solid #45634f}
+.danger{background:#6b2929;color:#fff}
+.green{background:#176b43;color:#fff}
 .layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 68px)}
 .sidebar{background:var(--sidebar);border-right:1px solid var(--line);padding:24px 15px}
 .side-title{color:#8da294;font-size:10px;letter-spacing:2px;font-weight:bold;margin:10px 10px 15px}
@@ -23,14 +29,16 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .nav.active,.nav:hover{background:#193b28;color:var(--gold)}
 .main{padding:28px;min-width:0;max-width:1500px;width:100%;margin:auto}
 .heading{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap}
-.heading h1{font-size:25px;margin-bottom:7px}.heading p{color:var(--muted);font-size:13px}
+.heading h1{font-size:25px;margin-bottom:7px}
+.heading p{color:var(--muted);font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:18px}
 .stat small{color:var(--muted);font-size:11px;font-weight:bold;letter-spacing:1px}
 .stat strong{display:block;font-size:27px;margin-top:10px;color:var(--gold)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
 .toolbar input,.toolbar select,.field input,.field select,.field textarea{background:#081b11;border:1px solid #345441;color:#fff;border-radius:7px;padding:11px;outline:none}
-.toolbar input{flex:1;min-width:180px}.toolbar select{min-width:145px}
+.toolbar input{flex:1;min-width:180px}
+.toolbar select{min-width:145px}
 .notice{background:#332b15;border:1px solid #806b2d;color:#f8dfa0;padding:12px 14px;border-radius:8px;font-size:12px;line-height:1.5;margin-bottom:16px}
 .table-wrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:11px}
 table{width:100%;border-collapse:collapse;min-width:850px}
@@ -38,10 +46,14 @@ th,td{text-align:left;padding:13px 12px;border-bottom:1px solid #294536;font-siz
 th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 .player{display:flex;align-items:center;gap:10px;min-width:175px}
 .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#294536;border:1px solid #8c7535}
-.player b{display:block;font-size:12px}.player small{display:block;color:var(--muted);margin-top:4px}
+.player b{display:block;font-size:12px}
+.player small{display:block;color:var(--muted);margin-top:4px}
 .status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold;text-transform:uppercase}
-.pending{background:#55451c;color:#ffe29a}.approved{background:#17482d;color:#aaffc2}.rejected{background:#542727;color:#ffc0c0}
-.actions{display:flex;gap:6px;flex-wrap:wrap}.mini{padding:7px 8px;font-size:10px}
+.pending{background:#55451c;color:#ffe29a}
+.approved{background:#17482d;color:#aaffc2}
+.rejected{background:#542727;color:#ffc0c0}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.mini{padding:7px 8px;font-size:10px}
 .empty,.loading{text-align:center;padding:35px;color:var(--muted)}
 .hidden{display:none!important}
 .overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
@@ -58,8 +70,6 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 .photo-preview{width:110px;height:110px;object-fit:cover;border-radius:10px;border:2px solid var(--gold);background:#07150f}
 .photo-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17482d;color:#d8ffe2;padding:12px 17px;border-radius:8px;z-index:50;display:none;font-size:13px;max-width:90%;text-align:center}
-
-/* PREMIUM CONFIRMATION POPUP */
 .confirm-card{width:min(420px,100%);padding:28px;text-align:center;border-radius:18px;background:linear-gradient(145deg,#173a28,#0d2116);border:1px solid #55765e;box-shadow:0 24px 80px #0009;animation:popIn .2s ease-out}
 .confirm-icon{width:65px;height:65px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;font-size:29px;font-weight:900;background:#2c593b;color:#b8f5c9;border:1px solid #5b9369}
 .confirm-icon.reject{background:#552727;color:#ffc2c2;border-color:#a95454}
@@ -70,12 +80,31 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 .confirm-actions{display:flex;justify-content:center;gap:10px}
 .confirm-actions button{min-width:115px;padding:12px 16px}
 @keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-
-@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{display:flex;gap:5px;overflow:auto;padding:10px}.side-title{display:none}.nav{white-space:nowrap;width:auto}.main{padding:18px}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:520px){.topbar{padding:0 12px}.brand{font-size:12px}.top-actions .btn{padding:9px 8px;font-size:10px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.heading h1{font-size:21px}.confirm-actions button{min-width:0;flex:1}}
+@media(max-width:850px){
+.layout{grid-template-columns:1fr}
+.sidebar{display:flex;gap:5px;overflow:auto;padding:10px}
+.side-title{display:none}
+.nav{white-space:nowrap;width:auto}
+.main{padding:18px}
+.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+.topbar{padding:0 12px}
+.brand{font-size:12px}
+.top-actions .btn{padding:9px 8px;font-size:10px}
+.stats{gap:8px}
+.stat{padding:13px}
+.stat strong{font-size:22px}
+.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.heading h1{font-size:21px}
+.confirm-actions button{min-width:0;flex:1}
+}
 </style>
 </head>
+
 <body>
+
 <header class="topbar">
 <div class="brand"><span>SAHEB CUP</span> SEASON 3</div>
 <div class="top-actions">
@@ -95,7 +124,10 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 
 <main class="main">
 <div class="heading">
-<div><h1>Player Management</h1><p>Manage registrations, player details and photo links.</p></div>
+<div>
+<h1>Player Management</h1>
+<p>Manage registrations, player details and photo links.</p>
+</div>
 <div class="top-actions">
 <button class="btn dark" id="refreshBtn">↻ REFRESH</button>
 <button class="btn gold" id="csvBtn">↓ EXPORT CSV</button>
@@ -109,22 +141,42 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 <div class="stat"><small>REJECTED</small><strong id="rejectedCount">—</strong></div>
 </div>
 
-<div class="notice"><b>Photo link:</b> Copy Photo Link creates a permanent public URL. Anyone with the URL can view photos in the public bucket.</div>
+<div class="notice">
+<b>Permanent Photo Link:</b>
+Copy Photo Link creates a permanent public URL. The link can be used in your Auction Management Website.
+Anyone with the URL can view the photo.
+</div>
 
 <div class="toolbar">
 <input id="searchInput" type="search" placeholder="Search player name, mobile, code...">
 <select id="positionFilter">
-<option value="">All Positions</option><option>Batsman</option><option>Bowler</option><option>All-rounder</option><option>Wicket Keeper</option>
+<option value="">All Positions</option>
+<option>Batsman</option>
+<option>Bowler</option>
+<option>All-rounder</option>
+<option>Wicket Keeper</option>
 </select>
 <select id="sortFilter">
-<option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="name">Name A–Z</option>
+<option value="newest">Newest First</option>
+<option value="oldest">Oldest First</option>
+<option value="name">Name A–Z</option>
 </select>
 </div>
 
 <section class="table-wrap">
 <div id="loading" class="loading">Loading player registrations...</div>
 <table id="playersTable" class="hidden">
-<thead><tr><th>PLAYER</th><th>PLAYER CODE</th><th>MOBILE</th><th>POSITION</th><th>STATUS</th><th>PHOTO LINK</th><th>ACTIONS</th></tr></thead>
+<thead>
+<tr>
+<th>PLAYER</th>
+<th>PLAYER CODE</th>
+<th>MOBILE</th>
+<th>POSITION</th>
+<th>STATUS</th>
+<th>PHOTO LINK</th>
+<th>ACTIONS</th>
+</tr>
+</thead>
 <tbody id="playersBody"></tbody>
 </table>
 <div id="empty" class="empty hidden">No players found.</div>
@@ -134,14 +186,21 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 
 <div id="viewModal" class="overlay hidden">
 <div class="modal">
-<div class="modal-head"><h2>PLAYER DETAILS & PHOTO</h2><button class="close" onclick="closeModal('viewModal')">×</button></div>
+<div class="modal-head">
+<h2>PLAYER DETAILS & PHOTO</h2>
+<button class="close" onclick="closeModal('viewModal')">×</button>
+</div>
 <div id="viewContent"></div>
 </div>
 </div>
 
 <div id="editModal" class="overlay hidden">
 <div class="modal">
-<div class="modal-head"><h2>EDIT PLAYER</h2><button class="close" onclick="closeModal('editModal')">×</button></div>
+<div class="modal-head">
+<h2>EDIT PLAYER</h2>
+<button class="close" onclick="closeModal('editModal')">×</button>
+</div>
+
 <form id="editForm">
 <input type="hidden" id="editId">
 <div class="form-grid">
@@ -150,18 +209,57 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 <div class="field"><label>Mobile *</label><input id="editMobile" maxlength="10" pattern="[0-9]{10}" required></div>
 <div class="field"><label>Date of Birth</label><input id="editDob" type="date"></div>
 <div class="field full"><label>Address *</label><textarea id="editAddress" maxlength="500" required></textarea></div>
-<div class="field"><label>Position *</label><select id="editPosition"><option>Batsman</option><option>Bowler</option><option>All-rounder</option><option>Wicket Keeper</option></select></div>
-<div class="field"><label>Status</label><select id="editStatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
-<div class="field"><label>Batting Style</label><select id="editBatting"><option value="">Select</option><option>Right Hand</option><option>Left Hand</option></select></div>
-<div class="field"><label>Bowling Style</label><select id="editBowling"><option value="">Select</option><option>Right Arm Fast</option><option>Left Arm Fast</option><option>Right Arm Medium</option><option>Left Arm Medium</option><option>Right Arm Spin</option><option>Left Arm Spin</option><option>Not Applicable</option></select></div>
-<div class="field full"><label>Additional Information</label><textarea id="editInfo" maxlength="1000"></textarea></div>
+<div class="field">
+<label>Position *</label>
+<select id="editPosition">
+<option>Batsman</option>
+<option>Bowler</option>
+<option>All-rounder</option>
+<option>Wicket Keeper</option>
+</select>
 </div>
-<div class="modal-actions"><button type="button" class="btn dark" onclick="closeModal('editModal')">CANCEL</button><button type="submit" class="btn gold" id="saveEditBtn">SAVE CHANGES</button></div>
+<div class="field">
+<label>Status</label>
+<select id="editStatus">
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+</select>
+</div>
+<div class="field">
+<label>Batting Style</label>
+<select id="editBatting">
+<option value="">Select</option>
+<option>Right Hand</option>
+<option>Left Hand</option>
+</select>
+</div>
+<div class="field">
+<label>Bowling Style</label>
+<select id="editBowling">
+<option value="">Select</option>
+<option>Right Arm Fast</option>
+<option>Left Arm Fast</option>
+<option>Right Arm Medium</option>
+<option>Left Arm Medium</option>
+<option>Right Arm Spin</option>
+<option>Left Arm Spin</option>
+<option>Not Applicable</option>
+</select>
+</div>
+<div class="field full">
+<label>Additional Information</label>
+<textarea id="editInfo" maxlength="1000"></textarea>
+</div>
+</div>
+<div class="modal-actions">
+<button type="button" class="btn dark" onclick="closeModal('editModal')">CANCEL</button>
+<button type="submit" class="btn gold" id="saveEditBtn">SAVE CHANGES</button>
+</div>
 </form>
 </div>
 </div>
 
-<!-- CUSTOM CONFIRMATION POPUP -->
 <div id="confirmModal" class="overlay hidden" role="dialog" aria-modal="true">
 <div class="confirm-card">
 <div id="confirmIcon" class="confirm-icon">?</div>
@@ -180,11 +278,12 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 const SUPABASE_URL="https://iockdtsihfruxhlcuauv.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_wy1lKGOXAc6z4XZeiXVgLw_s9Wu7s3D";
 const BUCKET="player-photos";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 let players=[];
 let currentFilter="all";
-let photoSignedUrls={};
+let photoPublicUrls={};
 
 const $=id=>document.getElementById(id);
 
@@ -197,14 +296,97 @@ toast.timer=setTimeout(()=>el.style.display="none",3200);
 }
 
 function esc(value){
-return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
 }
 
-function closeModal(id){$(id).classList.add("hidden")}
+function closeModal(id){
+$(id).classList.add("hidden");
+}
 
-/* BEAUTIFUL CONFIRMATION POPUP */
+/* NORMALIZE OLD URL OR STORAGE PATH */
+function getStoragePath(value){
+
+if(!value)return "";
+
+let path=String(value).trim();
+
+try{
+
+if(path.startsWith("http://")||path.startsWith("https://")){
+
+const url=new URL(path);
+const marker="/storage/v1/object/";
+const index=url.pathname.indexOf(marker);
+
+if(index===-1)return "";
+
+path=url.pathname.substring(index+marker.length);
+
+path=path.replace(/^public\//,"");
+path=path.replace(/^sign\//,"");
+path=path.replace(/^authenticated\//,"");
+
+}
+
+path=decodeURIComponent(path);
+
+const bucketPrefix=BUCKET+"/";
+
+if(path.startsWith(bucketPrefix)){
+path=path.substring(bucketPrefix.length);
+}
+
+return path.replace(/^\/+/,"");
+
+}catch(error){
+
+console.error("Photo path error:",error);
+return "";
+
+}
+
+}
+
+/* PERMANENT PUBLIC PHOTO URL */
+function publicPhotoUrl(value){
+
+const path=getStoragePath(value);
+
+if(!path)return "";
+
+const {data}=db.storage
+.from(BUCKET)
+.getPublicUrl(path);
+
+return data?.publicUrl||"";
+
+}
+
+/* COPY PERMANENT PHOTO URL */
+async function copyPhotoLink(value){
+
+const url=publicPhotoUrl(value);
+
+if(!url){
+toast("Photo URL not available. Check photo path.");
+return;
+}
+
+await copyText(url);
+
+}
+
+/* CUSTOM CONFIRMATION */
 function askConfirm({title,message,kind="approve",acceptText="CONFIRM"}){
+
 return new Promise(resolve=>{
+
 const modal=$("confirmModal");
 const icon=$("confirmIcon");
 const accept=$("confirmAccept");
@@ -214,22 +396,32 @@ $("confirmTitle").textContent=title;
 $("confirmMessage").innerHTML=message;
 
 icon.className="confirm-icon";
+
 if(kind==="reject")icon.classList.add("reject");
 if(kind==="delete")icon.classList.add("delete");
 
-icon.textContent=kind==="approve"?"✓":kind==="reject"?"×":kind==="delete"?"!":"?";
+icon.textContent=
+kind==="approve"?"✓":
+kind==="reject"?"×":
+kind==="delete"?"!":"?";
+
 accept.textContent=acceptText;
-accept.className="btn "+(kind==="approve"?"green":kind==="reject"||kind==="delete"?"danger":"gold");
+
+accept.className="btn "+
+(kind==="approve"?"green":
+kind==="reject"||kind==="delete"?"danger":"gold");
 
 modal.classList.remove("hidden");
 
 const finish=value=>{
+
 modal.classList.add("hidden");
 accept.onclick=null;
 cancel.onclick=null;
 modal.onclick=null;
 document.removeEventListener("keydown",onKey);
 resolve(value);
+
 };
 
 const onKey=e=>{
@@ -239,192 +431,358 @@ if(e.key==="Enter")finish(true);
 
 accept.onclick=()=>finish(true);
 cancel.onclick=()=>finish(false);
-modal.onclick=e=>{if(e.target===modal)finish(false)};
+modal.onclick=e=>{
+if(e.target===modal)finish(false);
+};
+
 document.addEventListener("keydown",onKey);
 cancel.focus();
+
 });
-}
 
-function publicPhotoUrl(path){
-if(!path)return "";
-return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-}
-
-async function signedPhotoUrl(path){
-if(!path)return "";
-const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,3600);
-if(error)return "";
-return data?.signedUrl||"";
 }
 
 async function copyText(value){
+
 try{
+
 await navigator.clipboard.writeText(value);
-toast("Photo link copied!");
+toast("Permanent Photo Link Copied!");
+
 }catch(e){
-window.prompt("Copy this photo link:",value);
+
+window.prompt("Copy this permanent photo URL:",value);
+
 }
+
 }
 
 function filteredPlayers(){
+
 const q=$("searchInput").value.trim().toLowerCase();
 const pos=$("positionFilter").value;
 const sort=$("sortFilter").value;
 
 let list=players.filter(p=>{
-const matchesStatus=currentFilter==="all"||p.status===currentFilter;
+
+const matchesStatus=
+currentFilter==="all"||p.status===currentFilter;
+
 const matchesPosition=!pos||p.position===pos;
-const hay=[p.full_name,p.mobile,p.player_code,p.father_name,p.address].join(" ").toLowerCase();
+
+const hay=[
+p.full_name,
+p.mobile,
+p.player_code,
+p.father_name,
+p.address
+].join(" ").toLowerCase();
+
 return matchesStatus&&matchesPosition&&hay.includes(q);
+
 });
 
-if(sort==="oldest")list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-else if(sort==="name")list.sort((a,b)=>(a.full_name||"").localeCompare(b.full_name||""));
-else list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+if(sort==="oldest"){
+list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+}
+else if(sort==="name"){
+list.sort((a,b)=>(a.full_name||"").localeCompare(b.full_name||""));
+}
+else{
+list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+}
+
 return list;
+
 }
 
 function updateStats(){
+
 $("totalCount").textContent=players.length;
 $("pendingCount").textContent=players.filter(p=>p.status==="pending").length;
 $("approvedCount").textContent=players.filter(p=>p.status==="approved").length;
 $("rejectedCount").textContent=players.filter(p=>p.status==="rejected").length;
+
 }
 
 async function renderPlayers(){
+
 const list=filteredPlayers();
+
 $("loading").classList.add("hidden");
 $("playersTable").classList.toggle("hidden",list.length===0);
 $("empty").classList.toggle("hidden",list.length!==0);
+
 const tbody=$("playersBody");
 tbody.innerHTML="";
 
 for(const p of list){
+
 const tr=document.createElement("tr");
-const signed=p.photo_path?(photoSignedUrls[p.id]||""):"";
+const photoUrl=p.photo_path?(photoPublicUrls[p.id]||""):"";
 
 tr.innerHTML=`
-<td><div class="player">
-<img class="avatar" src="${esc(signed)}" alt="" onerror="this.style.visibility='hidden'">
-<div><b>${esc(p.full_name)}</b><small>${esc(p.position||"")}</small></div>
-</div></td>
+<td>
+<div class="player">
+<img class="avatar"
+src="${esc(photoUrl)}"
+alt="Player"
+onerror="this.style.visibility='hidden'">
+<div>
+<b>${esc(p.full_name)}</b>
+<small>${esc(p.position||"")}</small>
+</div>
+</div>
+</td>
+
 <td>${esc(p.player_code??"—")}</td>
 <td>${esc(p.mobile)}</td>
 <td>${esc(p.position)}</td>
-<td><span class="status ${esc(p.status)}">${esc(p.status)}</span></td>
-<td><div class="actions">
+
+<td>
+<span class="status ${esc(p.status)}">${esc(p.status)}</span>
+</td>
+
+<td>
+<div class="actions">
 <button class="btn mini dark" data-action="preview" data-id="${esc(p.id)}">PREVIEW</button>
 <button class="btn mini green" data-action="copy" data-id="${esc(p.id)}">COPY LINK</button>
-</div></td>
-<td><div class="actions">
+</div>
+</td>
+
+<td>
+<div class="actions">
+
 ${p.status==="pending"?`
 <button class="btn mini green" data-action="approve" data-id="${esc(p.id)}">APPROVE</button>
-<button class="btn mini danger" data-action="reject" data-id="${esc(p.id)}">REJECT</button>`:""}
+<button class="btn mini danger" data-action="reject" data-id="${esc(p.id)}">REJECT</button>
+`:""}
+
 <button class="btn mini dark" data-action="view" data-id="${esc(p.id)}">VIEW</button>
 <button class="btn mini gold" data-action="edit" data-id="${esc(p.id)}">EDIT</button>
 <button class="btn mini danger" data-action="delete" data-id="${esc(p.id)}">DELETE</button>
-</div></td>`;
+
+</div>
+</td>
+`;
+
 tbody.appendChild(tr);
+
 }
 
 tbody.querySelectorAll("button[data-action]").forEach(btn=>{
-btn.addEventListener("click",()=>handleAction(btn.dataset.action,btn.dataset.id));
+
+btn.addEventListener("click",()=>{
+handleAction(btn.dataset.action,btn.dataset.id);
 });
+
+});
+
 }
 
+/* LOAD PLAYER DATA AND PERMANENT PHOTO URLS */
 async function loadPlayers(){
+
 $("loading").classList.remove("hidden");
+$("loading").textContent="Loading player registrations...";
 $("playersTable").classList.add("hidden");
 $("empty").classList.add("hidden");
 
-const {data,error}=await db.from("players").select("*").order("created_at",{ascending:false}).range(0,4999);
-if(error){$("loading").textContent="Could not load players: "+error.message;return}
+const {data,error}=await db
+.from("players")
+.select("*")
+.order("created_at",{ascending:false})
+.range(0,4999);
+
+if(error){
+
+$("loading").textContent="Could not load players: "+error.message;
+return;
+
+}
 
 players=data||[];
-photoSignedUrls={};
+photoPublicUrls={};
 
-await Promise.all(players.filter(p=>p.photo_path).map(async p=>{
-photoSignedUrls[p.id]=await signedPhotoUrl(p.photo_path);
-}));
+for(const p of players){
+
+if(p.photo_path){
+
+photoPublicUrls[p.id]=publicPhotoUrl(p.photo_path);
+
+}
+
+}
 
 updateStats();
 await renderPlayers();
+
 }
 
-function findPlayer(id){return players.find(p=>p.id===id)}
+function findPlayer(id){
+return players.find(p=>p.id===id);
+}
 
+/* PLAYER ACTIONS */
 async function handleAction(action,id){
+
 const p=findPlayer(id);
 if(!p)return;
 
 if(action==="copy"){
-if(!p.photo_path){toast("No photo uploaded.");return}
-await copyText(publicPhotoUrl(p.photo_path));
+
+if(!p.photo_path){
+toast("No photo uploaded.");
 return;
 }
 
-if(action==="preview"||action==="view"){showView(p);return}
-if(action==="edit"){openEdit(p);return}
+await copyPhotoLink(p.photo_path);
+return;
+
+}
+
+if(action==="preview"||action==="view"){
+
+showView(p);
+return;
+
+}
+
+if(action==="edit"){
+
+openEdit(p);
+return;
+
+}
 
 if(action==="approve"||action==="reject"){
+
 const nextStatus=action==="approve"?"approved":"rejected";
 const isApprove=action==="approve";
 
 const ok=await askConfirm({
+
 title:isApprove?"Approve Player?":"Reject Player?",
+
 message:`Are you sure you want to ${isApprove?"approve":"reject"} <strong>${esc(p.full_name)}</strong>?`,
+
 kind:isApprove?"approve":"reject",
+
 acceptText:isApprove?"YES, APPROVE":"YES, REJECT"
+
 });
 
 if(!ok)return;
 
-const {error}=await db.from("players").update({
+const {error}=await db
+.from("players")
+.update({
 status:nextStatus,
 updated_at:new Date().toISOString()
-}).eq("id",p.id);
+})
+.eq("id",p.id);
 
-if(error){toast("Status update failed: "+error.message);return}
+if(error){
+
+toast("Status update failed: "+error.message);
+return;
+
+}
+
 toast("Player "+nextStatus+" successfully.");
 await loadPlayers();
 return;
+
 }
 
 if(action==="delete"){
+
 const ok=await askConfirm({
+
 title:"Delete Player?",
+
 message:`You are about to delete <strong>${esc(p.full_name)}</strong>. This action cannot be undone.`,
+
 kind:"delete",
+
 acceptText:"YES, DELETE"
+
 });
 
 if(!ok)return;
 
-const {error}=await db.from("players").delete().eq("id",p.id);
-if(error){toast("Delete failed: "+error.message);return}
+/* DELETE PLAYER RECORD */
+const {error}=await db
+.from("players")
+.delete()
+.eq("id",p.id);
 
+if(error){
+
+toast("Delete failed: "+error.message);
+return;
+
+}
+
+/* DELETE PHOTO FROM STORAGE */
 if(p.photo_path){
-const {error:storageError}=await db.storage.from(BUCKET).remove([p.photo_path]);
-if(storageError)console.warn(storageError.message);
+
+const path=getStoragePath(p.photo_path);
+
+if(path){
+
+const {error:storageError}=await db
+.storage
+.from(BUCKET)
+.remove([path]);
+
+if(storageError){
+console.warn("Photo deletion error:",storageError.message);
+}
+
+}
+
 }
 
 toast("Player deleted.");
 await loadPlayers();
-}
+
 }
 
+}
+
+/* PLAYER DETAILS AND PHOTO PREVIEW */
 async function showView(p){
+
+const pub=publicPhotoUrl(p.photo_path);
+
 $("viewContent").innerHTML=`
+
 <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+
 <div>
-<img id="modalPhoto" class="photo-preview" alt="Player photo">
+
+<img id="modalPhoto"
+class="photo-preview"
+alt="Player photo"
+src="${esc(pub)}">
+
 <div class="photo-tools">
+
 <button class="btn dark" id="openPhotoBtn">OPEN PHOTO</button>
-<button class="btn green" id="copyPhotoBtn">COPY PHOTO LINK</button>
+
+<button class="btn green" id="copyPhotoBtn">COPY PERMANENT LINK</button>
+
 </div>
+
 </div>
+
 <div style="flex:1;min-width:220px;line-height:1.9;font-size:13px">
-<h3 style="color:var(--gold);font-size:20px;margin-bottom:8px">${esc(p.full_name)}</h3>
+
+<h3 style="color:var(--gold);font-size:20px;margin-bottom:8px">
+${esc(p.full_name)}
+</h3>
+
 <div><b>Player Code:</b> ${esc(p.player_code??"—")}</div>
 <div><b>Father:</b> ${esc(p.father_name||"—")}</div>
 <div><b>Mobile:</b> ${esc(p.mobile)}</div>
@@ -435,20 +793,43 @@ $("viewContent").innerHTML=`
 <div><b>Status:</b> ${esc(p.status)}</div>
 <div><b>Address:</b> ${esc(p.address)}</div>
 <div><b>Additional:</b> ${esc(p.additional_info||"—")}</div>
-</div></div>`;
 
-const signed=await signedPhotoUrl(p.photo_path);
-const pub=publicPhotoUrl(p.photo_path);
+</div>
+</div>
 
-if(signed)$("modalPhoto").src=signed;
-else $("modalPhoto").alt="Photo preview unavailable";
+<div style="margin-top:18px;word-break:break-all;font-size:11px;color:#d9bd69">
+<b>Permanent Photo URL:</b><br>
+${esc(pub||"Photo URL unavailable")}
+</div>
 
-$("openPhotoBtn").onclick=()=>{if(signed)window.open(signed,"_blank");else toast("Photo preview unavailable.")};
-$("copyPhotoBtn").onclick=()=>{if(pub)copyText(pub);else toast("No photo link available.")};
+`;
+
+$("openPhotoBtn").onclick=()=>{
+
+if(pub){
+window.open(pub,"_blank");
+}else{
+toast("Photo preview unavailable. Check Storage.");
+}
+
+};
+
+$("copyPhotoBtn").onclick=()=>{
+
+if(pub){
+copyPhotoLink(p.photo_path);
+}else{
+toast("No photo link available.");
+}
+
+};
+
 $("viewModal").classList.remove("hidden");
+
 }
 
 function openEdit(p){
+
 $("editId").value=p.id;
 $("editName").value=p.full_name||"";
 $("editFather").value=p.father_name||"";
@@ -460,21 +841,32 @@ $("editStatus").value=p.status||"pending";
 $("editBatting").value=p.batting_style||"";
 $("editBowling").value=p.bowling_style||"";
 $("editInfo").value=p.additional_info||"";
+
 $("editModal").classList.remove("hidden");
+
 }
 
+/* SAVE EDIT */
 $("editForm").addEventListener("submit",async e=>{
+
 e.preventDefault();
+
 const id=$("editId").value;
 const btn=$("saveEditBtn");
 const mobile=$("editMobile").value.trim();
 
-if(!/^[0-9]{10}$/.test(mobile)){toast("Enter a valid 10-digit mobile number.");return}
+if(!/^[0-9]{10}$/.test(mobile)){
+
+toast("Enter a valid 10-digit mobile number.");
+return;
+
+}
 
 btn.disabled=true;
 btn.textContent="SAVING...";
 
 const update={
+
 full_name:$("editName").value.trim(),
 father_name:$("editFather").value.trim()||null,
 mobile:mobile,
@@ -486,63 +878,140 @@ batting_style:$("editBatting").value||null,
 bowling_style:$("editBowling").value||null,
 additional_info:$("editInfo").value.trim()||null,
 updated_at:new Date().toISOString()
+
 };
 
-const {error}=await db.from("players").update(update).eq("id",id);
+const {error}=await db
+.from("players")
+.update(update)
+.eq("id",id);
+
 btn.disabled=false;
 btn.textContent="SAVE CHANGES";
 
-if(error){toast("Update failed: "+error.message);return}
+if(error){
+
+toast("Update failed: "+error.message);
+return;
+
+}
+
 closeModal("editModal");
 toast("Player updated.");
 await loadPlayers();
+
 });
 
+/* SEARCH AND FILTER */
 $("searchInput").addEventListener("input",renderPlayers);
 $("positionFilter").addEventListener("change",renderPlayers);
 $("sortFilter").addEventListener("change",renderPlayers);
 $("refreshBtn").addEventListener("click",loadPlayers);
 
 document.querySelectorAll(".nav[data-filter]").forEach(btn=>{
+
 btn.addEventListener("click",()=>{
+
 currentFilter=btn.dataset.filter;
-document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n===btn));
+
+document.querySelectorAll(".nav").forEach(n=>{
+n.classList.toggle("active",n===btn);
+});
+
 renderPlayers();
-});
+
 });
 
+});
+
+/* CSV EXPORT */
 $("csvBtn").addEventListener("click",()=>{
-const rows=filteredPlayers();
-if(!rows.length){toast("No player records to export.");return}
 
-const columns=["player_code","full_name","father_name","mobile","date_of_birth","address","position","batting_style","bowling_style","status","additional_info","created_at"];
-const csv=[columns.join(","),...rows.map(p=>columns.map(k=>`"${String(p[k]??"").replace(/"/g,'""')}"`).join(","))].join("\r\n");
-const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+const rows=filteredPlayers();
+
+if(!rows.length){
+
+toast("No player records to export.");
+return;
+
+}
+
+const columns=[
+"player_code",
+"full_name",
+"father_name",
+"mobile",
+"date_of_birth",
+"address",
+"position",
+"batting_style",
+"bowling_style",
+"status",
+"additional_info",
+"created_at"
+];
+
+const csv=[
+
+columns.join(","),
+
+...rows.map(p=>
+columns.map(k=>
+`"${String(p[k]??"").replace(/"/g,'""')}"`
+).join(",")
+)
+
+].join("\r\n");
+
+const blob=new Blob(["\uFEFF"+csv],{
+type:"text/csv;charset=utf-8"
+});
+
 const a=document.createElement("a");
 a.href=URL.createObjectURL(blob);
 a.download="saheb-cup-season-3-players.csv";
 a.click();
+
 URL.revokeObjectURL(a.href);
+
 });
 
+/* LOGOUT */
 $("logoutBtn").addEventListener("click",async()=>{
+
 await db.auth.signOut();
 window.location.replace("admin-login.html");
+
 });
 
+/* ADMIN LOGIN CHECK */
 async function init(){
+
 const {data:{session},error}=await db.auth.getSession();
-if(error||!session){window.location.replace("admin-login.html");return}
+
+if(error||!session){
+
+window.location.replace("admin-login.html");
+return;
+
+}
 
 const {data:isAdmin,error:adminError}=await db.rpc("is_saheb_admin");
+
 if(adminError||isAdmin!==true){
+
 await db.auth.signOut();
 window.location.replace("admin-login.html");
 return;
+
 }
+
 await loadPlayers();
+
 }
+
 init();
+
 </script>
 </body>
 </html>
