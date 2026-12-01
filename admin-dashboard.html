@@ -977,6 +977,25 @@ URL.revokeObjectURL(a.href);
 
 });
 
+  /* COPY ADMIN DASHBOARD LINK */
+$("copyAdminLinkBtn").addEventListener("click",async()=>{
+
+const adminLink=window.location.href;
+
+try{
+
+await navigator.clipboard.writeText(adminLink);
+toast("Admin Dashboard Link Copied Successfully!");
+
+}catch(error){
+
+window.prompt("Copy Admin Dashboard Link:",adminLink);
+
+}
+
+});
+
+  
 /* LOGOUT */
 $("logoutBtn").addEventListener("click",async()=>{
 
