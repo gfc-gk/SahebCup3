@@ -1,10 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAHEB CUP SEASON 3 | Registration</title>
+<title>সাহেব কাপ সিজন ৩ | প্লেয়ার রেজিস্ট্রেশন</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -20,7 +20,7 @@
 }
 
 body{
-font-family:Arial,sans-serif;
+font-family:Arial,"Noto Sans Bengali",sans-serif;
 background:var(--bg);
 color:var(--text);
 min-height:100vh;
@@ -48,7 +48,7 @@ letter-spacing:3px;
 }
 
 .hero h2{font-size:28px;margin:10px 0}
-.hero p{color:#ddd;letter-spacing:2px;font-size:12px}
+.hero p{color:#ddd;font-size:13px}
 
 .container{
 max-width:760px;
@@ -82,7 +82,7 @@ border-bottom:1px solid #345441;
 label{
 display:block;
 margin-bottom:8px;
-font-size:13px;
+font-size:14px;
 font-weight:bold;
 }
 
@@ -102,7 +102,6 @@ border-color:var(--gold);
 }
 
 input[type=file]{padding:12px}
-
 textarea{min-height:95px;resize:vertical}
 
 .grid{
@@ -141,12 +140,8 @@ padding:23px;
 margin-bottom:20px;
 }
 
-.fee-box p{color:#ddd;font-size:13px}
-.fee-box h2{
-font-size:40px;
-color:var(--gold);
-margin:8px 0;
-}
+.fee-box p{color:#ddd;font-size:14px}
+.fee-box h2{font-size:40px;color:var(--gold);margin:8px 0}
 
 .notice{
 padding:16px;
@@ -154,8 +149,8 @@ border-radius:10px;
 background:#172b20;
 border-left:4px solid var(--gold);
 margin-bottom:15px;
-font-size:13px;
-line-height:1.8;
+font-size:14px;
+line-height:1.9;
 color:#e2e9e4;
 }
 
@@ -171,38 +166,118 @@ border-left:4px solid #e9b943;
 
 .calendar-info{
 color:var(--muted);
-font-size:12px;
-line-height:1.7;
+font-size:13px;
+line-height:1.8;
 margin-bottom:15px;
 }
 
-.date-list{
+.calendar{
 display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:10px;
+grid-template-columns:repeat(7,1fr);
+gap:7px;
 }
 
-.date-option{
-display:flex;
-align-items:center;
-gap:10px;
+.calendar-head{
+text-align:center;
+font-size:12px;
+color:var(--gold);
+padding:9px 0;
+font-weight:bold;
+}
+
+.day{
+min-height:65px;
 background:#081b11;
 border:1px solid #345441;
 border-radius:8px;
-padding:13px;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+gap:5px;
 cursor:pointer;
+font-size:14px;
+transition:.2s;
+user-select:none;
 }
 
-.date-option input{
-width:17px;
-height:17px;
-accent-color:var(--gold);
-flex-shrink:0;
+.day.empty{
+background:transparent;
+border:0;
+cursor:default;
 }
 
-.date-option span{
+.day.selected{
+background:#8b2929;
+border:2px solid #ff7777;
+color:white;
+}
+
+.day.selected .mark{
+font-size:11px;
+color:#ffd2d2;
+}
+
+.day:not(.empty):hover{
+border-color:var(--gold);
+}
+
+.day.past{
+opacity:.35;
+cursor:not-allowed;
+}
+
+.calendar-month{
+text-align:center;
+font-size:17px;
+font-weight:bold;
+color:var(--gold);
+margin:10px 0 15px;
+}
+
+.calendar-legend{
+display:flex;
+flex-wrap:wrap;
+gap:15px;
+margin:17px 0;
+font-size:12px;
+color:#ddd;
+}
+
+.legend-box{
+display:inline-block;
+width:13px;
+height:13px;
+border-radius:3px;
+vertical-align:middle;
+margin-right:5px;
+}
+
+.selected-summary{
+background:#302019;
+border:1px solid #8b5555;
+padding:14px;
+border-radius:9px;
 font-size:13px;
-line-height:1.5;
+line-height:1.8;
+margin-top:15px;
+}
+
+.calendar-buttons{
+display:flex;
+gap:10px;
+margin-bottom:12px;
+}
+
+.calendar-buttons button{
+flex:1;
+padding:11px;
+border:1px solid #a17d34;
+border-radius:7px;
+background:#243c2a;
+color:white;
+cursor:pointer;
+font-size:13px;
 }
 
 .empty-calendar{
@@ -211,7 +286,7 @@ padding:20px;
 background:#081b11;
 border-radius:9px;
 color:#d4c18b;
-font-size:13px;
+font-size:14px;
 line-height:1.8;
 }
 
@@ -254,7 +329,7 @@ flex-shrink:0;
 
 .agreement label{
 font-size:13px;
-line-height:1.7;
+line-height:1.8;
 font-weight:normal;
 margin:0;
 }
@@ -280,9 +355,10 @@ margin-top:18px;
 padding:15px;
 border-radius:9px;
 text-align:center;
-line-height:1.7;
+line-height:1.8;
 overflow-wrap:anywhere;
 font-size:14px;
+white-space:pre-line;
 }
 
 .success{display:block!important;background:#17482d;color:#b5ffc6}
@@ -298,7 +374,8 @@ font-size:12px;
 @media(max-width:550px){
 .grid{grid-template-columns:1fr}
 .card{padding:19px}
-.date-list{grid-template-columns:1fr}
+.day{min-height:49px;font-size:12px}
+.calendar{gap:4px}
 }
 </style>
 </head>
@@ -307,10 +384,10 @@ font-size:12px;
 
 <header class="hero">
 <div>
-<p>OFFICIAL CRICKET TOURNAMENT</p>
+<p>আনুষ্ঠানিক ক্রিকেট টুর্নামেন্ট</p>
 <h1>SAHEB CUP</h1>
-<h2>SEASON 3</h2>
-<p>PLAYER REGISTRATION PORTAL</p>
+<h2>সিজন ৩</h2>
+<p>প্লেয়ার রেজিস্ট্রেশন পোর্টাল</p>
 </div>
 </header>
 
@@ -321,115 +398,114 @@ font-size:12px;
 <div class="card">
 
 <div class="heading">
-<h2>TOURNAMENT INFORMATION</h2>
-<p>Please read all tournament details before registration</p>
+<h2>টুর্নামেন্টের বিবরণ</h2>
+<p>রেজিস্ট্রেশনের আগে সমস্ত তথ্য ভালোভাবে পড়ুন</p>
 </div>
 
 <div class="info-panel">
 
 <div class="info-row">
-<span>Tournament</span>
+<span>টুর্নামেন্টের নাম</span>
 <strong>SAHEB CUP SEASON 3</strong>
 </div>
 
 <div class="info-row">
-<span>Organizer</span>
+<span>আয়োজক</span>
 <strong>GFC</strong>
 </div>
 
 <div class="info-row">
-<span>Tournament Type</span>
+<span>টুর্নামেন্টের ধরন</span>
 <strong id="tournamentTypeView"></strong>
 </div>
 
 <div class="info-row">
-<span>Expected Start Date</span>
+<span>সম্ভাব্য শুরুর তারিখ</span>
 <strong id="startDateView"></strong>
 </div>
 
 <div class="info-row">
-<span>Expected End Date</span>
+<span>সম্ভাব্য শেষের তারিখ</span>
 <strong id="endDateView"></strong>
 </div>
 
 <div class="info-row">
-<span>Registration Status</span>
-<strong>OPEN</strong>
+<span>রেজিস্ট্রেশন</span>
+<strong style="color:#83e9a2">চলছে</strong>
 </div>
 
 </div>
 
 <div class="fee-box">
-<p>PLAYER REGISTRATION FEE</p>
-<h2>₹50/-</h2>
-<p>Payment will be collected after tournament date confirmation and admin approval.</p>
+<p>প্লেয়ার রেজিস্ট্রেশন ফি</p>
+<h2>₹৫০/-</h2>
+<p>টুর্নামেন্টের তারিখ নিশ্চিত হওয়ার পর পেমেন্ট নেওয়া হবে।</p>
 </div>
 
 <div class="notice">
-<strong>REGISTRATION & PAYMENT PROCESS</strong><br><br>
-1. Submit your player registration form.<br>
-2. Admin will review and approve your application.<br>
-3. Payment will be collected only after the tournament date is officially confirmed.<br>
-4. Your registration will become finally confirmed after payment verification by the administration.
+<strong>রেজিস্ট্রেশন ও পেমেন্ট প্রক্রিয়া</strong><br><br>
+১. প্রথমে প্লেয়ার রেজিস্ট্রেশন ফর্ম পূরণ করে জমা দিতে হবে।<br>
+২. অ্যাডমিন আবেদন যাচাই করে অনুমোদন করবেন।<br>
+৩. টুর্নামেন্টের তারিখ চূড়ান্ত হওয়ার পর পেমেন্ট সংগ্রহ করা হবে।<br>
+৪. পেমেন্ট যাচাই সম্পূর্ণ হলে প্লেয়ারের রেজিস্ট্রেশন চূড়ান্তভাবে নিশ্চিত হবে।
 </div>
 
 <div class="notice warning">
-<strong>IMPORTANT NOTICE</strong><br>
-Submitting the registration form does not mean that your participation is finally confirmed. Final confirmation will be provided by the tournament administration.
+<strong>বিশেষ বিজ্ঞপ্তি</strong><br>
+শুধুমাত্র রেজিস্ট্রেশন ফর্ম জমা দিলেই খেলা নিশ্চিত হবে না। অ্যাডমিনের অনুমোদন, টুর্নামেন্টের তারিখ নিশ্চিতকরণ এবং পেমেন্ট যাচাইয়ের পরেই অংশগ্রহণ চূড়ান্ত হবে।
 </div>
 
 </div>
 
-<!-- AVAILABILITY -->
+<!-- PLAYER AVAILABILITY -->
 
 <div class="card">
 
-<h2 class="section-title">PLAYER AVAILABILITY</h2>
+<h2 class="section-title">খেলায় উপস্থিত থাকার তারিখ</h2>
 
 <p class="calendar-info">
-Select ONLY those tournament dates on which you will NOT be available to participate.
-
-Dates not selected will be considered as your available dates.
+নিচের ক্যালেন্ডার থেকে যে যে তারিখে আপনি খেলতে পারবেন না, শুধুমাত্র সেই তারিখগুলি নির্বাচন করুন।<br><br>
+যে তারিখগুলি নির্বাচন করবেন না, সেগুলি আপনার খেলার জন্য উপলব্ধ বলে ধরা হবে।
 </p>
 
 <div id="calendarContainer">
 <div class="empty-calendar">
-Tournament dates are not yet configured.<br>
-Please check the tournament schedule after it is announced.
+টুর্নামেন্টের তারিখ এখনও নির্ধারণ করা হয়নি।<br>
+তারিখ ঘোষণা হলে এখানে ক্যালেন্ডার দেখা যাবে।
 </div>
 </div>
 
 </div>
 
-<!-- REFUND POLICY -->
+<!-- PAYMENT POLICY -->
 
 <div class="card">
 
-<h2 class="section-title">PAYMENT & REFUND POLICY</h2>
+<h2 class="section-title">পেমেন্ট ও রিফান্ড নীতি</h2>
 
 <div class="notice">
-<strong>1. Registration Fee</strong><br>
-Player Registration Fee is ₹50/-.
+<strong>১. রেজিস্ট্রেশন ফি</strong><br>
+প্রত্যেক প্লেয়ারের রেজিস্ট্রেশন ফি ৫০ টাকা।
 </div>
 
 <div class="notice">
-<strong>2. Payment Confirmation</strong><br>
-Registration will first be reviewed and approved by the Admin. Payment will be collected only after the tournament date is officially confirmed.
+<strong>২. পেমেন্ট নিশ্চিতকরণ</strong><br>
+প্রথমে অ্যাডমিন রেজিস্ট্রেশন যাচাই করে অনুমোদন করবেন। টুর্নামেন্টের তারিখ চূড়ান্ত হওয়ার পরেই পেমেন্ট নেওয়া ও নিশ্চিত করা হবে।
 </div>
 
 <div class="notice refund">
-<strong>3. Absence Policy</strong><br>
-After payment confirmation, if a registered player fails to attend the playing ground on the scheduled tournament date, no refund will be provided.
+<strong>৩. মাঠে অনুপস্থিত থাকলে</strong><br>
+পেমেন্ট নিশ্চিত হওয়ার পর নির্ধারিত দিনে কোনো প্লেয়ার খেলার মাঠে উপস্থিত না থাকলে তাকে রেজিস্ট্রেশন ফি ফেরত দেওয়া হবে না।
 </div>
 
 <div class="notice refund">
-<strong>4. Unsold Player Refund</strong><br>
-Only a player who remains UNSOLD in the player auction will be eligible to claim a refund of the ₹50 registration fee.
+<strong>৪. আনসোল্ড প্লেয়ারের রিফান্ড</strong><br>
+শুধুমাত্র প্লেয়ার অকশনে UNSOLD হলে সেই প্লেয়ার ৫০ টাকা রিফান্ড দাবি করতে পারবেন।
 </div>
 
 <div class="notice warning">
-<strong>5. Refund Approval</strong><br>
-All refund claims will be subject to verification and approval by the tournament administration.
+<strong>৫. রিফান্ড অনুমোদন</strong><br>
+সমস্ত রিফান্ডের আবেদন অ্যাডমিন যাচাই করে অনুমোদন করবেন।
 </div>
 
 </div>
@@ -439,51 +515,51 @@ All refund claims will be subject to verification and approval by the tournament
 <div class="card">
 
 <div class="heading">
-<h2>PLAYER REGISTRATION</h2>
-<p>Register yourself for Saheb Cup Season 3</p>
+<h2>প্লেয়ার রেজিস্ট্রেশন</h2>
+<p>সাহেব কাপ সিজন ৩-এ অংশগ্রহণের জন্য আবেদন করুন</p>
 </div>
 
 <form id="registrationForm">
 
 <div class="group">
-<label>Player Full Name *</label>
+<label>প্লেয়ারের সম্পূর্ণ নাম *</label>
 <input type="text" id="name" maxlength="100"
-placeholder="Enter your full name" required>
+placeholder="আপনার সম্পূর্ণ নাম লিখুন" required>
 </div>
 
 <div class="group">
-<label>Father's Name</label>
+<label>পিতার নাম</label>
 <input type="text" id="father" maxlength="100"
-placeholder="Enter father's name">
+placeholder="পিতার নাম লিখুন">
 </div>
 
 <div class="grid">
 
 <div class="group">
-<label>Mobile Number *</label>
+<label>মোবাইল নম্বর *</label>
 <input type="tel" id="mobile"
-placeholder="10 digit mobile number"
+placeholder="১০ সংখ্যার মোবাইল নম্বর"
 pattern="[0-9]{10}" maxlength="10" required>
 </div>
 
 <div class="group">
-<label>Date of Birth</label>
+<label>জন্ম তারিখ</label>
 <input type="date" id="dob">
 </div>
 
 </div>
 
 <div class="group">
-<label>Full Address *</label>
+<label>সম্পূর্ণ ঠিকানা *</label>
 <textarea id="address" maxlength="500"
-placeholder="Village, Post Office, District, PIN"
+placeholder="গ্রাম, পোস্ট অফিস, জেলা, পিন কোড লিখুন"
 required></textarea>
 </div>
 
 <div class="group">
-<label>Playing Position *</label>
+<label>খেলার পজিশন *</label>
 <select id="position" required>
-<option value="">Select Position</option>
+<option value="">পজিশন নির্বাচন করুন</option>
 <option>Batsman</option>
 <option>Bowler</option>
 <option>All-rounder</option>
@@ -494,18 +570,18 @@ required></textarea>
 <div class="grid">
 
 <div class="group">
-<label>Batting Style</label>
+<label>ব্যাটিং স্টাইল</label>
 <select id="batting">
-<option value="">Select</option>
+<option value="">নির্বাচন করুন</option>
 <option>Right Hand</option>
 <option>Left Hand</option>
 </select>
 </div>
 
 <div class="group">
-<label>Bowling Style</label>
+<label>বোলিং স্টাইল</label>
 <select id="bowling">
-<option value="">Select</option>
+<option value="">নির্বাচন করুন</option>
 <option>Right Arm Fast</option>
 <option>Left Arm Fast</option>
 <option>Right Arm Medium</option>
@@ -519,65 +595,66 @@ required></textarea>
 </div>
 
 <div class="group">
-<label>Player Photo *</label>
+<label>প্লেয়ারের ছবি *</label>
 
 <div class="photo-box">
-<img id="preview" alt="Photo Preview">
+
+<img id="preview" alt="ছবির প্রিভিউ">
 
 <p style="color:#bbb;margin-bottom:12px;font-size:13px">
-Upload your player photograph
+আপনার ছবি আপলোড করুন
 </p>
 
 <input type="file" id="photo"
 accept="image/jpeg,image/png,image/webp" required>
 
 <p style="color:#888;font-size:11px;margin-top:10px">
-JPG, PNG, WEBP | Maximum 5 MB
+JPG, PNG, WEBP | সর্বোচ্চ ৫ MB
 </p>
+
 </div>
 </div>
 
 <div class="group">
-<label>Additional Information</label>
+<label>অতিরিক্ত তথ্য</label>
 <textarea id="info" maxlength="1000"
-placeholder="Additional information..."></textarea>
+placeholder="অন্য কোনো তথ্য থাকলে লিখুন..."></textarea>
 </div>
 
 <div class="agreement">
 <input type="checkbox" id="policyAgree" required>
 <label for="policyAgree">
-I have read and agree to the Tournament Information, Registration Process, Payment Rules and Refund Policy of SAHEB CUP SEASON 3. I understand that my registration will only be finally confirmed after Admin approval, tournament date confirmation and payment verification.
+আমি সাহেব কাপ সিজন ৩-এর সমস্ত নিয়ম, রেজিস্ট্রেশন প্রক্রিয়া, পেমেন্ট ও রিফান্ড নীতি পড়েছি এবং তাতে সম্মতি জানাচ্ছি। আমি বুঝেছি যে অ্যাডমিনের অনুমোদন, টুর্নামেন্টের তারিখ নিশ্চিতকরণ ও পেমেন্ট যাচাইয়ের পরেই আমার অংশগ্রহণ চূড়ান্ত হবে।
 </label>
 </div>
 
 <button class="submit" id="submitBtn" type="submit">
-SUBMIT REGISTRATION
+রেজিস্ট্রেশন জমা দিন
 </button>
 
 <div id="message" role="status" aria-live="polite"></div>
 
 </form>
 </div>
+
 </main>
 
 <footer class="footer">
 © 2026 SAHEB CUP SEASON 3
 <br><br>
-Organized by GFC
+আয়োজনে – GFC
 </footer>
 
 <script>
 
 // ===================================
-// TOURNAMENT CONFIGURATION
+// টুর্নামেন্টের তথ্য পরিবর্তন
 // ===================================
 
-// EDIT THESE DETAILS BEFORE PUBLISHING
+const TOURNAMENT_TYPE = "ক্রিকেট প্লেয়ার অকশন টুর্নামেন্ট";
 
-const TOURNAMENT_TYPE = "Cricket Player Auction Tournament";
-
-// Add actual tentative dates in YYYY-MM-DD format.
-// Example: "2027-01-10"
+// তারিখ YYYY-MM-DD ফরম্যাটে লিখবে
+// উদাহরণ: "2027-01-10"
 
 const TOURNAMENT_START_DATE = "";
 const TOURNAMENT_END_DATE = "";
@@ -607,31 +684,36 @@ const message = document.getElementById("message");
 
 let previewUrl = null;
 
+let selectedDates = new Set();
+
 // ===================================
-// TOURNAMENT DETAILS
+// TOURNAMENT INFORMATION
 // ===================================
 
 document.getElementById("tournamentTypeView").textContent =
 TOURNAMENT_TYPE;
 
 function formatDate(date){
+
 const d = new Date(date + "T00:00:00");
-return d.toLocaleDateString("en-IN",{
-day:"2-digit",
-month:"short",
+
+return d.toLocaleDateString("bn-IN",{
+day:"numeric",
+month:"long",
 year:"numeric"
 });
+
 }
 
 document.getElementById("startDateView").textContent =
 TOURNAMENT_START_DATE
 ? formatDate(TOURNAMENT_START_DATE)
-: "To Be Announced";
+: "এখনও ঘোষণা হয়নি";
 
 document.getElementById("endDateView").textContent =
 TOURNAMENT_END_DATE
 ? formatDate(TOURNAMENT_END_DATE)
-: "To Be Announced";
+: "এখনও ঘোষণা হয়নি";
 
 // ===================================
 // AVAILABILITY CALENDAR
@@ -646,27 +728,45 @@ if(!TOURNAMENT_START_DATE || !TOURNAMENT_END_DATE){
 return;
 }
 
-const start = new Date(TOURNAMENT_START_DATE + "T00:00:00");
-const end = new Date(TOURNAMENT_END_DATE + "T00:00:00");
+const start = new Date(TOURNAMENT_START_DATE+"T00:00:00");
+const end = new Date(TOURNAMENT_END_DATE+"T00:00:00");
 
 if(
 isNaN(start.getTime()) ||
 isNaN(end.getTime()) ||
 end < start ||
 start.getFullYear() !== end.getFullYear() ||
-(end - start) / 86400000 > 60
+(end-start)/86400000 > 60
 ){
+
 calendarContainer.innerHTML =
-'<div class="empty-calendar">Invalid tournament date configuration. Please contact administration.</div>';
+'<div class="empty-calendar">টুর্নামেন্টের তারিখের তথ্য সঠিক নয়।</div>';
+
 return;
 }
 
-let html = '<div class="date-list">';
+let html = `
+<div class="calendar-month">
+${start.toLocaleDateString("bn-IN",{month:"long",year:"numeric"})}
+</div>
+
+<div class="calendar">
+`;
+
+const weekdays = ["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"];
+
+weekdays.forEach(day=>{
+html += `<div class="calendar-head">${day}</div>`;
+});
 
 let current = new Date(start);
-let count = 0;
+const offset = current.getDay();
 
-while(current <= end){
+for(let i=0;i<offset;i++){
+html += `<div class="day empty"></div>`;
+}
+
+while(current<=end){
 
 const iso = [
 current.getFullYear(),
@@ -674,33 +774,100 @@ String(current.getMonth()+1).padStart(2,"0"),
 String(current.getDate()).padStart(2,"0")
 ].join("-");
 
-const formatted = current.toLocaleDateString("en-IN",{
-weekday:"short",
-day:"2-digit",
-month:"short",
-year:"numeric"
-});
+const dayNumber = current.getDate();
 
 html += `
-<label class="date-option">
-<input type="checkbox" class="unavailableDate"
-value="${iso}">
-<span>${formatted}</span>
-</label>
+<div class="day" data-date="${iso}" onclick="toggleDate('${iso}')">
+<span>${dayNumber}</span>
+<span class="mark"></span>
+</div>
 `;
 
 current.setDate(current.getDate()+1);
-count++;
+
 }
 
-html += '</div>';
+html += `</div>
+
+<div class="calendar-legend">
+<span><i class="legend-box" style="background:#081b11;border:1px solid #345441"></i> উপলব্ধ</span>
+<span><i class="legend-box" style="background:#8b2929"></i> অনুপলব্ধ</span>
+</div>
+
+<div class="calendar-buttons">
+<button type="button" onclick="clearDates()">সব নির্বাচন বাতিল করুন</button>
+</div>
+
+<div class="selected-summary" id="selectedSummary">
+এখনও কোনো অনুপলব্ধ তারিখ নির্বাচন করা হয়নি।
+</div>
+`;
 
 calendarContainer.innerHTML = html;
 
-if(count === 0){
-calendarContainer.innerHTML =
-'<div class="empty-calendar">No tournament dates available.</div>';
 }
+
+// ===================================
+// DATE SELECTION
+// ===================================
+
+function toggleDate(date){
+
+if(selectedDates.has(date)){
+selectedDates.delete(date);
+}else{
+selectedDates.add(date);
+}
+
+updateCalendar();
+}
+
+function updateCalendar(){
+
+document.querySelectorAll(".day[data-date]").forEach(day=>{
+
+const date = day.dataset.date;
+const mark = day.querySelector(".mark");
+
+if(selectedDates.has(date)){
+
+day.classList.add("selected");
+mark.textContent = "অনুপলব্ধ ✓";
+
+}else{
+
+day.classList.remove("selected");
+mark.textContent = "";
+
+}
+
+});
+
+const summary = document.getElementById("selectedSummary");
+
+if(!summary) return;
+
+if(selectedDates.size===0){
+
+summary.textContent =
+"এখনও কোনো অনুপলব্ধ তারিখ নির্বাচন করা হয়নি।";
+
+}else{
+
+summary.textContent =
+"আপনার নির্বাচিত অনুপলব্ধ তারিখ ("+
+selectedDates.size+"টি): "+
+[...selectedDates].sort().map(formatDate).join(", ");
+
+}
+
+}
+
+function clearDates(){
+
+selectedDates.clear();
+updateCalendar();
+
 }
 
 createCalendar();
@@ -719,6 +886,7 @@ message.scrollIntoView({
 behavior:"smooth",
 block:"center"
 });
+
 }
 
 // ===================================
@@ -746,13 +914,13 @@ const allowed = [
 
 if(!allowed.includes(file.type)){
 this.value = "";
-showMessage("Only JPG, PNG and WEBP photos are allowed.",false);
+showMessage("শুধুমাত্র JPG, PNG ও WEBP ছবি গ্রহণযোগ্য।",false);
 return;
 }
 
-if(file.size > 5 * 1024 * 1024){
+if(file.size>5*1024*1024){
 this.value = "";
-showMessage("Photo must be under 5 MB.",false);
+showMessage("ছবির সাইজ ৫ MB-এর কম হতে হবে।",false);
 return;
 }
 
@@ -772,14 +940,6 @@ e.preventDefault();
 
 message.style.display = "none";
 
-if(
-SUPABASE_URL.includes("YOUR_") ||
-SUPABASE_ANON_KEY.includes("YOUR_")
-){
-showMessage("Please configure your Supabase URL and Publishable Key first.",false);
-return;
-}
-
 const name = document.getElementById("name").value.trim();
 const father = document.getElementById("father").value.trim();
 const mobile = document.getElementById("mobile").value.trim();
@@ -794,34 +954,23 @@ const file = photoInput.files[0];
 const policyAgreed =
 document.getElementById("policyAgree").checked;
 
-const unavailableDates = [
-...document.querySelectorAll(".unavailableDate:checked")
-].map(el=>el.value);
-
 if(!/^[0-9]{10}$/.test(mobile)){
-showMessage("Enter a valid 10 digit mobile number.",false);
+showMessage("সঠিক ১০ সংখ্যার মোবাইল নম্বর লিখুন।",false);
 return;
 }
 
 if(!file){
-showMessage("Please select your player photo.",false);
-return;
-}
-
-if(file.size > 5 * 1024 * 1024){
-showMessage("Photo must be under 5 MB.",false);
+showMessage("আপনার প্লেয়ারের ছবি আপলোড করুন।",false);
 return;
 }
 
 if(!policyAgreed){
-showMessage("Please accept the Payment and Refund Policy.",false);
+showMessage("রেজিস্ট্রেশনের আগে নিয়ম ও শর্তে সম্মতি দিন।",false);
 return;
 }
 
 btn.disabled = true;
-btn.textContent = "PLEASE WAIT...";
-
-let uploadedPath = null;
+btn.textContent = "অপেক্ষা করুন...";
 
 try{
 
@@ -837,7 +986,7 @@ const extension = {
 }[file.type];
 
 if(!extension){
-throw new Error("Invalid photo format.");
+throw new Error("ছবির ফরম্যাট সঠিক নয়।");
 }
 
 const filePath =
@@ -845,7 +994,7 @@ const filePath =
 crypto.randomUUID() +
 "." + extension;
 
-// UPLOAD PHOTO
+// PHOTO UPLOAD
 
 const {data:uploadData,error:uploadError} =
 await db.storage
@@ -857,23 +1006,28 @@ upsert:false
 
 if(uploadError) throw uploadError;
 
-uploadedPath = uploadData.path;
+// SAVE AVAILABILITY
 
-// SAVE AVAILABILITY AND POLICY IN ADDITIONAL INFO
+const unavailableDates = [...selectedDates]
+.sort()
+.map(formatDate);
 
 const availabilityText = unavailableDates.length
-? unavailableDates.map(formatDate).join(", ")
-: "No unavailable dates reported.";
+? unavailableDates.join(", ")
+: "কোনো অনুপলব্ধ তারিখ উল্লেখ করা হয়নি।";
 
 const combinedInfo = [
+
 info,
+
 "",
-"===== SAHEB CUP SEASON 3 REGISTRATION DETAILS =====",
-"Unavailable Dates: " + availabilityText,
-"Registration Fee: Rs. 50",
-"Policy Agreement: Accepted",
-"Payment: Pending Admin Approval and Tournament Date Confirmation",
-"Registration Confirmation: Pending Payment Verification"
+"===== SAHEB CUP SEASON 3 =====",
+"অনুপলব্ধ তারিখ: "+availabilityText,
+"রেজিস্ট্রেশন ফি: ৫০ টাকা",
+"নিয়ম ও শর্তে সম্মতি: প্রদান করা হয়েছে",
+"পেমেন্ট: অ্যাডমিন অনুমোদন ও টুর্নামেন্টের তারিখ নিশ্চিত হওয়া পর্যন্ত অপেক্ষমাণ",
+"চূড়ান্ত রেজিস্ট্রেশন: পেমেন্ট যাচাই বাকি"
+
 ].filter(Boolean).join("\n");
 
 // INSERT PLAYER
@@ -881,6 +1035,7 @@ info,
 const {error:insertError} = await db
 .from("players")
 .insert({
+
 full_name:name,
 father_name:father || null,
 mobile:mobile,
@@ -889,22 +1044,26 @@ date_of_birth:dob,
 position:position,
 batting_style:batting || null,
 bowling_style:bowling || null,
-photo_path:uploadedPath,
+photo_path:uploadData.path,
 additional_info:combinedInfo,
 status:"pending"
+
 });
 
 if(insertError){
-console.error("DATABASE INSERT ERROR:",insertError);
+console.error(insertError);
 throw insertError;
 }
 
 showMessage(
-"REGISTRATION SUCCESSFUL!\n\nYour application has been submitted successfully and is pending Admin approval.\n\nRegistration Fee: Rs. 50/-\n\nPayment will be collected only after Admin approval and official tournament date confirmation.\n\nYour final participation confirmation will be provided after payment verification.",
+"রেজিস্ট্রেশন সফল হয়েছে!\n\nআপনার আবেদন জমা হয়েছে এবং অ্যাডমিনের অনুমোদনের অপেক্ষায় রয়েছে।\n\nরেজিস্ট্রেশন ফি: ৫০ টাকা।\n\nটুর্নামেন্টের তারিখ নিশ্চিত হওয়ার পর পেমেন্ট নেওয়া হবে।\n\nপেমেন্ট যাচাই সম্পূর্ণ হলে আপনার অংশগ্রহণ চূড়ান্তভাবে নিশ্চিত করা হবে।",
 true
 );
 
 form.reset();
+
+selectedDates.clear();
+updateCalendar();
 
 preview.style.display = "none";
 
@@ -918,16 +1077,16 @@ previewUrl = null;
 console.error("REGISTRATION ERROR:",error);
 
 showMessage(
-"Registration failed: " +
-(error.message || "Unknown error") +
-". Please contact tournament administration.",
+"রেজিস্ট্রেশন সফল হয়নি: "+
+(error.message || "অজানা সমস্যা")+
+"\nঅনুগ্রহ করে টুর্নামেন্ট কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।",
 false
 );
 
 }finally{
 
 btn.disabled = false;
-btn.textContent = "SUBMIT REGISTRATION";
+btn.textContent = "রেজিস্ট্রেশন জমা দিন";
 
 }
 
