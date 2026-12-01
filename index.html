@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAHEB CUP SEASON 3 | Player Registration</title>
+<title>SAHEB CUP SEASON 3 | Registration</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -27,9 +27,9 @@ body{
 }
 
 .hero{
-  min-height:300px;
+  min-height:310px;
   background:
-  linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.25)),
+  linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.3)),
   url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1400');
   background-size:cover;
   background-position:center;
@@ -41,14 +41,14 @@ body{
 }
 
 .hero h1{
-  font-size:clamp(34px,7vw,62px);
-  font-weight:900;
+  font-size:clamp(38px,8vw,65px);
   color:var(--gold);
-  letter-spacing:2px;
+  font-weight:900;
+  letter-spacing:3px;
 }
 
 .hero h2{
-  font-size:26px;
+  font-size:28px;
   margin:10px 0;
 }
 
@@ -68,19 +68,19 @@ body{
   background:var(--panel);
   border:1px solid #294536;
   border-radius:16px;
-  padding:25px;
+  padding:26px;
   box-shadow:0 15px 40px #0005;
 }
 
 .heading{
   text-align:center;
-  margin-bottom:25px;
+  margin-bottom:28px;
 }
 
 .heading h2{
   color:var(--gold);
   font-size:25px;
-  margin-bottom:8px;
+  margin-bottom:9px;
 }
 
 .heading p{
@@ -88,9 +88,7 @@ body{
   font-size:13px;
 }
 
-.group{
-  margin-bottom:17px;
-}
+.group{margin-bottom:18px}
 
 label{
   display:block;
@@ -114,9 +112,7 @@ input:focus,select:focus,textarea:focus{
   border-color:var(--gold);
 }
 
-input[type=file]{
-  padding:12px;
-}
+input[type=file]{padding:12px}
 
 textarea{
   min-height:95px;
@@ -132,14 +128,14 @@ textarea{
 .photo-box{
   text-align:center;
   border:1px dashed #b38c34;
-  padding:18px;
+  padding:20px;
   border-radius:10px;
   background:#0a1c12;
 }
 
 #preview{
-  width:115px;
-  height:115px;
+  width:125px;
+  height:125px;
   object-fit:cover;
   border-radius:50%;
   border:3px solid var(--gold);
@@ -149,7 +145,7 @@ textarea{
 
 .submit{
   width:100%;
-  border:none;
+  border:0;
   border-radius:9px;
   padding:17px;
   background:var(--gold);
@@ -157,7 +153,7 @@ textarea{
   font-size:16px;
   font-weight:900;
   cursor:pointer;
-  margin-top:12px;
+  margin-top:10px;
 }
 
 .submit:disabled{
@@ -171,14 +167,15 @@ textarea{
   padding:15px;
   border-radius:9px;
   text-align:center;
-  line-height:1.6;
+  line-height:1.7;
   overflow-wrap:anywhere;
+  font-size:14px;
 }
 
 .success{
   display:block!important;
   background:#17482d;
-  color:#a9ffbf;
+  color:#b5ffc6;
 }
 
 .error{
@@ -196,7 +193,7 @@ textarea{
 
 @media(max-width:550px){
   .grid{grid-template-columns:1fr}
-  .card{padding:18px}
+  .card{padding:19px}
 }
 </style>
 </head>
@@ -213,6 +210,7 @@ textarea{
 </header>
 
 <main class="container">
+
 <div class="card">
 
 <div class="heading">
@@ -299,15 +297,18 @@ required></textarea>
 <label>Player Photo *</label>
 
 <div class="photo-box">
-<img id="preview" alt="Player photo preview">
+<img id="preview" alt="Photo Preview">
+
 <p style="color:#bbb;margin-bottom:12px;font-size:13px">
-Upload a clear player photograph
+Upload your player photograph
 </p>
+
 <input type="file" id="photo"
 accept="image/jpeg,image/png,image/webp"
 required>
+
 <p style="color:#888;font-size:11px;margin-top:10px">
-JPG, PNG or WEBP | Maximum 5 MB
+JPG, PNG, WEBP | Maximum 5 MB
 </p>
 </div>
 </div>
@@ -315,7 +316,7 @@ JPG, PNG or WEBP | Maximum 5 MB
 <div class="group">
 <label>Additional Information</label>
 <textarea id="info" maxlength="1000"
-placeholder="Any additional information..."></textarea>
+placeholder="Additional information..."></textarea>
 </div>
 
 <button class="submit" id="submitBtn" type="submit">
@@ -336,28 +337,61 @@ Organized by GFC
 
 <script>
 
-// ==================================
-// SUPABASE CONFIGURATION
-// ==================================
+// ===================================
+// SUPABASE CONNECTION
+// ===================================
 
 const SUPABASE_URL = "https://iockdtsihfruxhlcuauv.supabase.co";
+
 const SUPABASE_ANON_KEY = "sb_publishable_wy1lKGOXAc6z4XZeiXVgLw_s9Wu7s3D";
 
-const db = supabase.createClient(
+const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
 
-// ==================================
-// PHOTO PREVIEW
-// ==================================
+// ===================================
+// ELEMENTS
+// ===================================
 
+const form = document.getElementById("registrationForm");
 const photoInput = document.getElementById("photo");
 const preview = document.getElementById("preview");
+const btn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
 
-photoInput.addEventListener("change", function(){
+let previewUrl = null;
+
+// ===================================
+// MESSAGE FUNCTION
+// ===================================
+
+function showMessage(text,success){
+
+  message.className = success ? "success" : "error";
+
+  message.textContent = text;
+
+  message.style.display = "block";
+
+  message.scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+}
+
+// ===================================
+// PHOTO PREVIEW
+// ===================================
+
+photoInput.addEventListener("change",function(){
 
   const file = this.files[0];
+
+  if(previewUrl){
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
 
   preview.style.display = "none";
 
@@ -370,35 +404,40 @@ photoInput.addEventListener("change", function(){
   ];
 
   if(!allowed.includes(file.type)){
-    alert("Only JPG, PNG and WEBP images allowed.");
     this.value = "";
+    showMessage("Only JPG, PNG and WEBP photos are allowed.",false);
     return;
   }
 
   if(file.size > 5 * 1024 * 1024){
-    alert("Photo must be under 5 MB.");
     this.value = "";
+    showMessage("Photo must be under 5 MB.",false);
     return;
   }
 
-  preview.src = URL.createObjectURL(file);
+  previewUrl = URL.createObjectURL(file);
+  preview.src = previewUrl;
   preview.style.display = "inline-block";
+
 });
 
-// ==================================
-// REGISTRATION SUBMIT
-// ==================================
+// ===================================
+// REGISTRATION SUBMISSION
+// ===================================
 
-const form = document.getElementById("registrationForm");
-const btn = document.getElementById("submitBtn");
-const message = document.getElementById("message");
-
-form.addEventListener("submit", async function(e){
+form.addEventListener("submit",async function(e){
 
   e.preventDefault();
 
-  message.className = "";
   message.style.display = "none";
+
+  if(
+    SUPABASE_URL.includes("YOUR_") ||
+    SUPABASE_ANON_KEY.includes("YOUR_")
+  ){
+    showMessage("Please configure your Supabase URL and Publishable Key first.",false);
+    return;
+  }
 
   const name = document.getElementById("name").value.trim();
   const father = document.getElementById("father").value.trim();
@@ -412,12 +451,12 @@ form.addEventListener("submit", async function(e){
   const file = photoInput.files[0];
 
   if(!/^[0-9]{10}$/.test(mobile)){
-    showMessage("Please enter a valid 10 digit mobile number.",false);
+    showMessage("Enter a valid 10 digit mobile number.",false);
     return;
   }
 
   if(!file){
-    showMessage("Please upload your player photo.",false);
+    showMessage("Please select your player photo.",false);
     return;
   }
 
@@ -427,27 +466,34 @@ form.addEventListener("submit", async function(e){
   }
 
   btn.disabled = true;
-  btn.textContent = "SUBMITTING...";
+  btn.textContent = "PLEASE WAIT...";
 
   let uploadedPath = null;
 
   try{
 
-    // Unique photo filename
-    const ext = {
+    // Check Supabase connection
+    const {error:authError} = await db.auth.getSession();
+
+    if(authError) throw authError;
+
+    // Create unique file name
+    const extension = {
       "image/jpeg":"jpg",
       "image/png":"png",
       "image/webp":"webp"
     }[file.type];
 
-    if(!ext) throw new Error("Invalid photo format.");
+    if(!extension){
+      throw new Error("Invalid photo format.");
+    }
 
-    const uniqueName =
-      crypto.randomUUID() + "." + ext;
+    const filePath =
+      "registrations/" +
+      crypto.randomUUID() +
+      "." + extension;
 
-    const filePath = "registrations/" + uniqueName;
-
-    // Upload photo
+    // Upload player photo
     const {data:uploadData,error:uploadError} =
       await db.storage
       .from("player-photos")
@@ -460,10 +506,12 @@ form.addEventListener("submit", async function(e){
 
     uploadedPath = uploadData.path;
 
-    // Save player details
-    const {data,error} = await db
+    // Insert player details
+    // IMPORTANT: No SELECT or RETURNING is requested.
+
+    const {error:insertError} = await db
       .from("players")
-      .insert([{
+      .insert({
         full_name:name,
         father_name:father || null,
         mobile:mobile,
@@ -475,30 +523,36 @@ form.addEventListener("submit", async function(e){
         photo_path:uploadedPath,
         additional_info:info || null,
         status:"pending"
-      }])
-      .select("player_code")
-      .single();
+      });
 
-    if(error) throw error;
+    if(insertError){
+      console.error("DATABASE INSERT ERROR:",insertError);
+      throw insertError;
+    }
 
+    // Success
     showMessage(
-      "REGISTRATION SUCCESSFUL!<br>" +
-      "Your Player Registration ID: SC3-" +
-      data.player_code +
-      "<br>Your application is pending approval.",
+      "REGISTRATION SUCCESSFUL! Your application has been submitted and is pending approval.",
       true
     );
 
     form.reset();
+
     preview.style.display = "none";
+
+    if(previewUrl){
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
 
   }catch(error){
 
-    console.error(error);
+    console.error("REGISTRATION ERROR:",error);
 
     showMessage(
-      "Registration failed. Please try again. " +
-      (error.message || ""),
+      "Registration failed: " +
+      (error.message || "Unknown error") +
+      ". Please contact tournament administration.",
       false
     );
 
@@ -510,12 +564,6 @@ form.addEventListener("submit", async function(e){
   }
 
 });
-
-function showMessage(text,isSuccess){
-
-  message.className = isSuccess ? "success" : "error";
-  message.innerHTML = text;
-}
 
 </script>
 
