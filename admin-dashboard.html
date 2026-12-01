@@ -4,14 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Saheb Cup Season 3 | Super Admin Dashboard</title>
+<title>Saheb Cup Season 3 | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#07150f;--sidebar:#0b2016;--panel:#10271c;--panel2:#0b1d13;--gold:#e9b943;--green:#1c7547;--text:#f5f7f5;--muted:#aab8ae;--line:#294536;--red:#b94b4b}
-body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
+:root{--bg:#07150f;--sidebar:#0b2016;--panel:#10271c;--gold:#e9b943;--muted:#aab8ae;--line:#294536}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
 .topbar{height:68px;background:#0a1d13;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:5}
 .brand{font-weight:900;letter-spacing:1px}.brand span{color:var(--gold)}
 .top-actions{display:flex;gap:10px;align-items:center}
@@ -37,14 +36,13 @@ button{cursor:pointer}
 table{width:100%;border-collapse:collapse;min-width:850px}
 th,td{text-align:left;padding:13px 12px;border-bottom:1px solid #294536;font-size:12px;vertical-align:middle}
 th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
-td{color:#e7eee9}
 .player{display:flex;align-items:center;gap:10px;min-width:175px}
 .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#294536;border:1px solid #8c7535}
 .player b{display:block;font-size:12px}.player small{display:block;color:var(--muted);margin-top:4px}
 .status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold;text-transform:uppercase}
 .pending{background:#55451c;color:#ffe29a}.approved{background:#17482d;color:#aaffc2}.rejected{background:#542727;color:#ffc0c0}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.mini{padding:7px 8px;font-size:10px}
-.empty{text-align:center;padding:35px;color:var(--muted)}
+.empty,.loading{text-align:center;padding:35px;color:var(--muted)}
 .hidden{display:none!important}
 .overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
 .modal{background:#10271c;border:1px solid #45634f;border-radius:13px;width:min(680px,100%);max-height:90vh;overflow:auto;padding:22px}
@@ -60,318 +58,489 @@ td{color:#e7eee9}
 .photo-preview{width:110px;height:110px;object-fit:cover;border-radius:10px;border:2px solid var(--gold);background:#07150f}
 .photo-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17482d;color:#d8ffe2;padding:12px 17px;border-radius:8px;z-index:50;display:none;font-size:13px;max-width:90%;text-align:center}
-.loading{text-align:center;padding:35px;color:var(--muted)}
+
+/* PREMIUM CONFIRMATION POPUP */
+.confirm-card{width:min(420px,100%);padding:28px;text-align:center;border-radius:18px;background:linear-gradient(145deg,#173a28,#0d2116);border:1px solid #55765e;box-shadow:0 24px 80px #0009;animation:popIn .2s ease-out}
+.confirm-icon{width:65px;height:65px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;font-size:29px;font-weight:900;background:#2c593b;color:#b8f5c9;border:1px solid #5b9369}
+.confirm-icon.reject{background:#552727;color:#ffc2c2;border-color:#a95454}
+.confirm-icon.delete{background:#55451c;color:#ffe29a;border-color:#a88b3e}
+.confirm-card h2{font-size:21px;margin-bottom:10px;color:#f7d77e}
+.confirm-card p{font-size:13px;line-height:1.7;color:#c4d2c8;margin-bottom:23px}
+.confirm-card strong{color:#fff}
+.confirm-actions{display:flex;justify-content:center;gap:10px}
+.confirm-actions button{min-width:115px;padding:12px 16px}
+@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
 @media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{display:flex;gap:5px;overflow:auto;padding:10px}.side-title{display:none}.nav{white-space:nowrap;width:auto}.main{padding:18px}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:520px){.topbar{padding:0 12px}.brand{font-size:12px}.top-actions .btn{padding:9px 8px;font-size:10px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.heading h1{font-size:21px}}
+@media(max-width:520px){.topbar{padding:0 12px}.brand{font-size:12px}.top-actions .btn{padding:9px 8px;font-size:10px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.heading h1{font-size:21px}.confirm-actions button{min-width:0;flex:1}}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span>SAHEB CUP</span> SEASON 3</div>
-  <div class="top-actions">
-    <button class="btn dark" onclick="window.open('index.html','_blank')">PREVIEW REGISTRATION</button>
-    <button class="btn danger" id="logoutBtn">LOGOUT</button>
-  </div>
+<div class="brand"><span>SAHEB CUP</span> SEASON 3</div>
+<div class="top-actions">
+<button class="btn dark" onclick="window.open('index.html','_blank')">PREVIEW REGISTRATION</button>
+<button class="btn danger" id="logoutBtn">LOGOUT</button>
+</div>
 </header>
 
 <div class="layout">
-  <aside class="sidebar">
-    <div class="side-title">MAIN MENU</div>
-    <button class="nav active" data-filter="all">▦ &nbsp; All Players</button>
-    <button class="nav" data-filter="pending">◷ &nbsp; Pending</button>
-    <button class="nav" data-filter="approved">✓ &nbsp; Approved</button>
-    <button class="nav" data-filter="rejected">✕ &nbsp; Rejected</button>
-  </aside>
+<aside class="sidebar">
+<div class="side-title">MAIN MENU</div>
+<button class="nav active" data-filter="all">▦ All Players</button>
+<button class="nav" data-filter="pending">◷ Pending</button>
+<button class="nav" data-filter="approved">✓ Approved</button>
+<button class="nav" data-filter="rejected">✕ Rejected</button>
+</aside>
 
-  <main class="main">
-    <div class="heading">
-      <div><h1>Player Management</h1><p>Manage registrations, player details and player photo links.</p></div>
-      <div class="top-actions">
-        <button class="btn dark" id="refreshBtn">↻ REFRESH</button>
-        <button class="btn gold" id="csvBtn">↓ EXPORT CSV</button>
-      </div>
-    </div>
+<main class="main">
+<div class="heading">
+<div><h1>Player Management</h1><p>Manage registrations, player details and photo links.</p></div>
+<div class="top-actions">
+<button class="btn dark" id="refreshBtn">↻ REFRESH</button>
+<button class="btn gold" id="csvBtn">↓ EXPORT CSV</button>
+</div>
+</div>
 
-    <div class="stats">
-      <div class="stat"><small>TOTAL PLAYERS</small><strong id="totalCount">—</strong></div>
-      <div class="stat"><small>PENDING</small><strong id="pendingCount">—</strong></div>
-      <div class="stat"><small>APPROVED</small><strong id="approvedCount">—</strong></div>
-      <div class="stat"><small>REJECTED</small><strong id="rejectedCount">—</strong></div>
-    </div>
+<div class="stats">
+<div class="stat"><small>TOTAL PLAYERS</small><strong id="totalCount">—</strong></div>
+<div class="stat"><small>PENDING</small><strong id="pendingCount">—</strong></div>
+<div class="stat"><small>APPROVED</small><strong id="approvedCount">—</strong></div>
+<div class="stat"><small>REJECTED</small><strong id="rejectedCount">—</strong></div>
+</div>
 
-    <div class="notice">
-      <b>Photo link note:</b> Copy Photo Link creates a permanent public URL. Anyone with the URL can view photos in the public bucket.
-    </div>
+<div class="notice"><b>Photo link:</b> Copy Photo Link creates a permanent public URL. Anyone with the URL can view photos in the public bucket.</div>
 
-    <div class="toolbar">
-      <input id="searchInput" type="search" placeholder="Search player name, mobile, code...">
-      <select id="positionFilter">
-        <option value="">All Positions</option>
-        <option>Batsman</option><option>Bowler</option><option>All-rounder</option><option>Wicket Keeper</option>
-      </select>
-      <select id="sortFilter">
-        <option value="newest">Newest First</option>
-        <option value="oldest">Oldest First</option>
-        <option value="name">Name A–Z</option>
-      </select>
-    </div>
+<div class="toolbar">
+<input id="searchInput" type="search" placeholder="Search player name, mobile, code...">
+<select id="positionFilter">
+<option value="">All Positions</option><option>Batsman</option><option>Bowler</option><option>All-rounder</option><option>Wicket Keeper</option>
+</select>
+<select id="sortFilter">
+<option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="name">Name A–Z</option>
+</select>
+</div>
 
-    <section class="table-wrap">
-      <div id="loading" class="loading">Loading player registrations...</div>
-      <table id="playersTable" class="hidden">
-        <thead><tr><th>PLAYER</th><th>PLAYER CODE</th><th>MOBILE</th><th>POSITION</th><th>STATUS</th><th>PHOTO LINK</th><th>ACTIONS</th></tr></thead>
-        <tbody id="playersBody"></tbody>
-      </table>
-      <div id="empty" class="empty hidden">No players found.</div>
-    </section>
-  </main>
+<section class="table-wrap">
+<div id="loading" class="loading">Loading player registrations...</div>
+<table id="playersTable" class="hidden">
+<thead><tr><th>PLAYER</th><th>PLAYER CODE</th><th>MOBILE</th><th>POSITION</th><th>STATUS</th><th>PHOTO LINK</th><th>ACTIONS</th></tr></thead>
+<tbody id="playersBody"></tbody>
+</table>
+<div id="empty" class="empty hidden">No players found.</div>
+</section>
+</main>
 </div>
 
 <div id="viewModal" class="overlay hidden">
-  <div class="modal">
-    <div class="modal-head"><h2>PLAYER DETAILS & PHOTO</h2><button class="close" onclick="closeModal('viewModal')">×</button></div>
-    <div id="viewContent"></div>
-  </div>
+<div class="modal">
+<div class="modal-head"><h2>PLAYER DETAILS & PHOTO</h2><button class="close" onclick="closeModal('viewModal')">×</button></div>
+<div id="viewContent"></div>
+</div>
 </div>
 
 <div id="editModal" class="overlay hidden">
-  <div class="modal">
-    <div class="modal-head"><h2>EDIT PLAYER</h2><button class="close" onclick="closeModal('editModal')">×</button></div>
-    <form id="editForm">
-      <input type="hidden" id="editId">
-      <div class="form-grid">
-        <div class="field"><label>Full Name *</label><input id="editName" maxlength="100" required></div>
-        <div class="field"><label>Father's Name</label><input id="editFather" maxlength="100"></div>
-        <div class="field"><label>Mobile *</label><input id="editMobile" maxlength="10" pattern="[0-9]{10}" required></div>
-        <div class="field"><label>Date of Birth</label><input id="editDob" type="date"></div>
-        <div class="field full"><label>Address *</label><textarea id="editAddress" maxlength="500" required></textarea></div>
-        <div class="field"><label>Position *</label><select id="editPosition" required><option>Batsman</option><option>Bowler</option><option>All-rounder</option><option>Wicket Keeper</option></select></div>
-        <div class="field"><label>Status</label><select id="editStatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
-        <div class="field"><label>Batting Style</label><select id="editBatting"><option value="">Select</option><option>Right Hand</option><option>Left Hand</option></select></div>
-        <div class="field"><label>Bowling Style</label><select id="editBowling"><option value="">Select</option><option>Right Arm Fast</option><option>Left Arm Fast</option><option>Right Arm Medium</option><option>Left Arm Medium</option><option>Right Arm Spin</option><option>Left Arm Spin</option><option>Not Applicable</option></select></div>
-        <div class="field full"><label>Additional Information</label><textarea id="editInfo" maxlength="1000"></textarea></div>
-      </div>
-      <div class="modal-actions"><button type="button" class="btn dark" onclick="closeModal('editModal')">CANCEL</button><button type="submit" class="btn gold" id="saveEditBtn">SAVE CHANGES</button></div>
-    </form>
-  </div>
+<div class="modal">
+<div class="modal-head"><h2>EDIT PLAYER</h2><button class="close" onclick="closeModal('editModal')">×</button></div>
+<form id="editForm">
+<input type="hidden" id="editId">
+<div class="form-grid">
+<div class="field"><label>Full Name *</label><input id="editName" maxlength="100" required></div>
+<div class="field"><label>Father's Name</label><input id="editFather" maxlength="100"></div>
+<div class="field"><label>Mobile *</label><input id="editMobile" maxlength="10" pattern="[0-9]{10}" required></div>
+<div class="field"><label>Date of Birth</label><input id="editDob" type="date"></div>
+<div class="field full"><label>Address *</label><textarea id="editAddress" maxlength="500" required></textarea></div>
+<div class="field"><label>Position *</label><select id="editPosition"><option>Batsman</option><option>Bowler</option><option>All-rounder</option><option>Wicket Keeper</option></select></div>
+<div class="field"><label>Status</label><select id="editStatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
+<div class="field"><label>Batting Style</label><select id="editBatting"><option value="">Select</option><option>Right Hand</option><option>Left Hand</option></select></div>
+<div class="field"><label>Bowling Style</label><select id="editBowling"><option value="">Select</option><option>Right Arm Fast</option><option>Left Arm Fast</option><option>Right Arm Medium</option><option>Left Arm Medium</option><option>Right Arm Spin</option><option>Left Arm Spin</option><option>Not Applicable</option></select></div>
+<div class="field full"><label>Additional Information</label><textarea id="editInfo" maxlength="1000"></textarea></div>
 </div>
+<div class="modal-actions"><button type="button" class="btn dark" onclick="closeModal('editModal')">CANCEL</button><button type="submit" class="btn gold" id="saveEditBtn">SAVE CHANGES</button></div>
+</form>
+</div>
+</div>
+
+<!-- CUSTOM CONFIRMATION POPUP -->
+<div id="confirmModal" class="overlay hidden" role="dialog" aria-modal="true">
+<div class="confirm-card">
+<div id="confirmIcon" class="confirm-icon">?</div>
+<h2 id="confirmTitle">Please Confirm</h2>
+<p id="confirmMessage"></p>
+<div class="confirm-actions">
+<button type="button" class="btn dark" id="confirmCancel">CANCEL</button>
+<button type="button" class="btn green" id="confirmAccept">CONFIRM</button>
+</div>
+</div>
+</div>
+
 <div id="toast"></div>
 
 <script>
-const SUPABASE_URL = "https://iockdtsihfruxhlcuauv.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_wy1lKGOXAc6z4XZeiXVgLw_s9Wu7s3D";
-const BUCKET = "player-photos";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_URL="https://iockdtsihfruxhlcuauv.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_wy1lKGOXAc6z4XZeiXVgLw_s9Wu7s3D";
+const BUCKET="player-photos";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-let players = [];
-let currentFilter = "all";
-let photoSignedUrls = {};
+let players=[];
+let currentFilter="all";
+let photoSignedUrls={};
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+
 function toast(text){
-  const el=$("toast"); el.textContent=text; el.style.display="block";
-  clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.style.display="none",3200);
+const el=$("toast");
+el.textContent=text;
+el.style.display="block";
+clearTimeout(toast.timer);
+toast.timer=setTimeout(()=>el.style.display="none",3200);
 }
+
 function esc(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
 function closeModal(id){$(id).classList.add("hidden")}
-function publicPhotoUrl(path){
-  if(!path) return "";
-  return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-}
-async function signedPhotoUrl(path){
-  if(!path) return "";
-  const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,3600);
-  if(error) return "";
-  return data?.signedUrl || "";
-}
-async function copyText(value){
-  try{
-    await navigator.clipboard.writeText(value);
-    toast("Photo link copied!");
-  }catch(e){
-    window.prompt("Copy this photo link:",value);
-  }
-}
-function filteredPlayers(){
-  const q=$("searchInput").value.trim().toLowerCase();
-  const pos=$("positionFilter").value;
-  const sort=$("sortFilter").value;
-  let list=players.filter(p=>{
-    const matchesStatus=currentFilter==="all" || p.status===currentFilter;
-    const matchesPosition=!pos || p.position===pos;
-    const hay=[p.full_name,p.mobile,p.player_code,p.father_name,p.address].join(" ").toLowerCase();
-    return matchesStatus && matchesPosition && hay.includes(q);
-  });
-  if(sort==="oldest") list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-  else if(sort==="name") list.sort((a,b)=>(a.full_name||"").localeCompare(b.full_name||""));
-  else list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-  return list;
-}
-function updateStats(){
-  $("totalCount").textContent=players.length;
-  $("pendingCount").textContent=players.filter(p=>p.status==="pending").length;
-  $("approvedCount").textContent=players.filter(p=>p.status==="approved").length;
-  $("rejectedCount").textContent=players.filter(p=>p.status==="rejected").length;
-}
-async function renderPlayers(){
-  const list=filteredPlayers();
-  $("loading").classList.add("hidden");
-  $("playersTable").classList.toggle("hidden",list.length===0);
-  $("empty").classList.toggle("hidden",list.length!==0);
-  const tbody=$("playersBody");
-  tbody.innerHTML="";
-  for(const p of list){
-    const tr=document.createElement("tr");
-    const signed=p.photo_path ? (photoSignedUrls[p.id] || "") : "";
-    tr.innerHTML=`
-      <td><div class="player">
-        <img class="avatar" src="${esc(signed)}" alt="" onerror="this.style.visibility='hidden'">
-        <div><b>${esc(p.full_name)}</b><small>${esc(p.position||"")}</small></div>
-      </div></td>
-      <td>${esc(p.player_code ?? "—")}</td>
-      <td>${esc(p.mobile)}</td>
-      <td>${esc(p.position)}</td>
-      <td><span class="status ${esc(p.status)}">${esc(p.status)}</span></td>
-      <td><div class="actions">
-        <button class="btn mini dark" data-action="preview" data-id="${esc(p.id)}">PREVIEW</button>
-        <button class="btn mini green" data-action="copy" data-id="${esc(p.id)}">COPY LINK</button>
-      </div></td>
-      <td><div class="actions">
-        ${p.status==="pending" ? `
-          <button class="btn mini green" data-action="approve" data-id="${esc(p.id)}">APPROVE</button>
-          <button class="btn mini danger" data-action="reject" data-id="${esc(p.id)}">REJECT</button>
-        ` : ""}
-        <button class="btn mini dark" data-action="view" data-id="${esc(p.id)}">VIEW</button>
-        <button class="btn mini gold" data-action="edit" data-id="${esc(p.id)}">EDIT</button>
-        <button class="btn mini danger" data-action="delete" data-id="${esc(p.id)}">DELETE</button>
-      </div></td>`;
-    tbody.appendChild(tr);
-  }
-  tbody.querySelectorAll("button[data-action]").forEach(btn=>{
-    btn.addEventListener("click",()=>handleAction(btn.dataset.action,btn.dataset.id));
-  });
-}
-async function loadPlayers(){
-  $("loading").classList.remove("hidden");
-  $("playersTable").classList.add("hidden"); $("empty").classList.add("hidden");
-  const {data,error}=await db.from("players").select("*").order("created_at",{ascending:false}).range(0,4999);
-  if(error){$("loading").textContent="Could not load players: "+error.message;return}
-  players=data||[]; photoSignedUrls={};
-  await Promise.all(players.filter(p=>p.photo_path).map(async p=>{
-    photoSignedUrls[p.id]=await signedPhotoUrl(p.photo_path);
-  }));
-  updateStats(); await renderPlayers();
-}
-function findPlayer(id){return players.find(p=>p.id===id)}
-async function handleAction(action,id){
-  const p=findPlayer(id); if(!p)return;
-  if(action==="copy"){
-    if(!p.photo_path){toast("No photo uploaded for this player.");return}
-    await copyText(publicPhotoUrl(p.photo_path));
-    return;
-  }
-  if(action==="preview" || action==="view"){showView(p);return}
-  if(action==="edit"){openEdit(p);return}
-  if(action==="approve" || action==="reject"){
-    const nextStatus=action==="approve" ? "approved" : "rejected";
-    const label=action==="approve" ? "approve" : "reject";
-    if(!confirm("Are you sure you want to "+label+" "+p.full_name+"?"))return;
-    const {error}=await db.from("players").update({status:nextStatus,updated_at:new Date().toISOString()}).eq("id",p.id);
-    if(error){toast("Status update failed: "+error.message);return}
-    toast("Player "+nextStatus+" successfully.");
-    await loadPlayers();
-    return;
-  }
-  if(action==="delete"){
-    if(!confirm("Delete "+p.full_name+"? This cannot be undone."))return;
-    const {error}=await db.from("players").delete().eq("id",p.id);
-    if(error){toast("Delete failed: "+error.message);return}
-    if(p.photo_path){
-      const {error:storageError}=await db.storage.from(BUCKET).remove([p.photo_path]);
-      if(storageError) console.warn("Photo cleanup failed:",storageError.message);
-    }
-    toast("Player deleted."); await loadPlayers();
-  }
-}
-async function showView(p){
-  $("viewContent").innerHTML=`<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
-    <div><img id="modalPhoto" class="photo-preview" alt="Player photo"><div class="photo-tools">
-      <button class="btn dark" id="openPhotoBtn">OPEN PHOTO</button>
-      <button class="btn green" id="copyPhotoBtn">COPY PHOTO LINK</button>
-    </div></div>
-    <div style="flex:1;min-width:220px;line-height:1.9;font-size:13px">
-      <h3 style="color:var(--gold);font-size:20px;margin-bottom:8px">${esc(p.full_name)}</h3>
-      <div><b>Player Code:</b> ${esc(p.player_code??"—")}</div>
-      <div><b>Father:</b> ${esc(p.father_name||"—")}</div>
-      <div><b>Mobile:</b> ${esc(p.mobile)}</div>
-      <div><b>DOB:</b> ${esc(p.date_of_birth||"—")}</div>
-      <div><b>Position:</b> ${esc(p.position)}</div>
-      <div><b>Batting:</b> ${esc(p.batting_style||"—")}</div>
-      <div><b>Bowling:</b> ${esc(p.bowling_style||"—")}</div>
-      <div><b>Status:</b> ${esc(p.status)}</div>
-      <div><b>Address:</b> ${esc(p.address)}</div>
-      <div><b>Additional:</b> ${esc(p.additional_info||"—")}</div>
-    </div></div>`;
-  const signed=await signedPhotoUrl(p.photo_path);
-  const pub=publicPhotoUrl(p.photo_path);
-  const img=$("modalPhoto");
-  if(signed){img.src=signed}else{img.alt="Preview unavailable: check Storage permissions"}
-  $("openPhotoBtn").onclick=()=>{if(signed)window.open(signed,"_blank");else toast("Photo preview unavailable. Check Storage permissions.")};
-  $("copyPhotoBtn").onclick=()=>{if(pub)copyText(pub);else toast("No photo link available.")};
-  $("viewModal").classList.remove("hidden");
-}
-function openEdit(p){
-  $("editId").value=p.id;$("editName").value=p.full_name||"";$("editFather").value=p.father_name||"";
-  $("editMobile").value=p.mobile||"";$("editDob").value=p.date_of_birth||"";$("editAddress").value=p.address||"";
-  $("editPosition").value=p.position||"Batsman";$("editStatus").value=p.status||"pending";
-  $("editBatting").value=p.batting_style||"";$("editBowling").value=p.bowling_style||"";$("editInfo").value=p.additional_info||"";
-  $("editModal").classList.remove("hidden");
-}
-$("editForm").addEventListener("submit",async e=>{
-  e.preventDefault();const id=$("editId").value;const btn=$("saveEditBtn");
-  if(!/^[0-9]{10}$/.test($("editMobile").value.trim())){toast("Enter a valid 10-digit mobile number.");return}
-  btn.disabled=true;btn.textContent="SAVING...";
-  const update={
-    full_name:$("editName").value.trim(),father_name:$("editFather").value.trim()||null,
-    mobile:$("editMobile").value.trim(),date_of_birth:$("editDob").value||null,
-    address:$("editAddress").value.trim(),position:$("editPosition").value,
-    status:$("editStatus").value,batting_style:$("editBatting").value||null,
-    bowling_style:$("editBowling").value||null,additional_info:$("editInfo").value.trim()||null,
-    updated_at:new Date().toISOString()
-  };
-  const {error}=await db.from("players").update(update).eq("id",id);
-  btn.disabled=false;btn.textContent="SAVE CHANGES";
-  if(error){toast("Update failed: "+error.message);return}
-  closeModal("editModal");toast("Player updated.");await loadPlayers();
+
+/* BEAUTIFUL CONFIRMATION POPUP */
+function askConfirm({title,message,kind="approve",acceptText="CONFIRM"}){
+return new Promise(resolve=>{
+const modal=$("confirmModal");
+const icon=$("confirmIcon");
+const accept=$("confirmAccept");
+const cancel=$("confirmCancel");
+
+$("confirmTitle").textContent=title;
+$("confirmMessage").innerHTML=message;
+
+icon.className="confirm-icon";
+if(kind==="reject")icon.classList.add("reject");
+if(kind==="delete")icon.classList.add("delete");
+
+icon.textContent=kind==="approve"?"✓":kind==="reject"?"×":kind==="delete"?"!":"?";
+accept.textContent=acceptText;
+accept.className="btn "+(kind==="approve"?"green":kind==="reject"||kind==="delete"?"danger":"gold");
+
+modal.classList.remove("hidden");
+
+const finish=value=>{
+modal.classList.add("hidden");
+accept.onclick=null;
+cancel.onclick=null;
+modal.onclick=null;
+document.removeEventListener("keydown",onKey);
+resolve(value);
+};
+
+const onKey=e=>{
+if(e.key==="Escape")finish(false);
+if(e.key==="Enter")finish(true);
+};
+
+accept.onclick=()=>finish(true);
+cancel.onclick=()=>finish(false);
+modal.onclick=e=>{if(e.target===modal)finish(false)};
+document.addEventListener("keydown",onKey);
+cancel.focus();
 });
+}
+
+function publicPhotoUrl(path){
+if(!path)return "";
+return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+async function signedPhotoUrl(path){
+if(!path)return "";
+const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,3600);
+if(error)return "";
+return data?.signedUrl||"";
+}
+
+async function copyText(value){
+try{
+await navigator.clipboard.writeText(value);
+toast("Photo link copied!");
+}catch(e){
+window.prompt("Copy this photo link:",value);
+}
+}
+
+function filteredPlayers(){
+const q=$("searchInput").value.trim().toLowerCase();
+const pos=$("positionFilter").value;
+const sort=$("sortFilter").value;
+
+let list=players.filter(p=>{
+const matchesStatus=currentFilter==="all"||p.status===currentFilter;
+const matchesPosition=!pos||p.position===pos;
+const hay=[p.full_name,p.mobile,p.player_code,p.father_name,p.address].join(" ").toLowerCase();
+return matchesStatus&&matchesPosition&&hay.includes(q);
+});
+
+if(sort==="oldest")list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+else if(sort==="name")list.sort((a,b)=>(a.full_name||"").localeCompare(b.full_name||""));
+else list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+return list;
+}
+
+function updateStats(){
+$("totalCount").textContent=players.length;
+$("pendingCount").textContent=players.filter(p=>p.status==="pending").length;
+$("approvedCount").textContent=players.filter(p=>p.status==="approved").length;
+$("rejectedCount").textContent=players.filter(p=>p.status==="rejected").length;
+}
+
+async function renderPlayers(){
+const list=filteredPlayers();
+$("loading").classList.add("hidden");
+$("playersTable").classList.toggle("hidden",list.length===0);
+$("empty").classList.toggle("hidden",list.length!==0);
+const tbody=$("playersBody");
+tbody.innerHTML="";
+
+for(const p of list){
+const tr=document.createElement("tr");
+const signed=p.photo_path?(photoSignedUrls[p.id]||""):"";
+
+tr.innerHTML=`
+<td><div class="player">
+<img class="avatar" src="${esc(signed)}" alt="" onerror="this.style.visibility='hidden'">
+<div><b>${esc(p.full_name)}</b><small>${esc(p.position||"")}</small></div>
+</div></td>
+<td>${esc(p.player_code??"—")}</td>
+<td>${esc(p.mobile)}</td>
+<td>${esc(p.position)}</td>
+<td><span class="status ${esc(p.status)}">${esc(p.status)}</span></td>
+<td><div class="actions">
+<button class="btn mini dark" data-action="preview" data-id="${esc(p.id)}">PREVIEW</button>
+<button class="btn mini green" data-action="copy" data-id="${esc(p.id)}">COPY LINK</button>
+</div></td>
+<td><div class="actions">
+${p.status==="pending"?`
+<button class="btn mini green" data-action="approve" data-id="${esc(p.id)}">APPROVE</button>
+<button class="btn mini danger" data-action="reject" data-id="${esc(p.id)}">REJECT</button>`:""}
+<button class="btn mini dark" data-action="view" data-id="${esc(p.id)}">VIEW</button>
+<button class="btn mini gold" data-action="edit" data-id="${esc(p.id)}">EDIT</button>
+<button class="btn mini danger" data-action="delete" data-id="${esc(p.id)}">DELETE</button>
+</div></td>`;
+tbody.appendChild(tr);
+}
+
+tbody.querySelectorAll("button[data-action]").forEach(btn=>{
+btn.addEventListener("click",()=>handleAction(btn.dataset.action,btn.dataset.id));
+});
+}
+
+async function loadPlayers(){
+$("loading").classList.remove("hidden");
+$("playersTable").classList.add("hidden");
+$("empty").classList.add("hidden");
+
+const {data,error}=await db.from("players").select("*").order("created_at",{ascending:false}).range(0,4999);
+if(error){$("loading").textContent="Could not load players: "+error.message;return}
+
+players=data||[];
+photoSignedUrls={};
+
+await Promise.all(players.filter(p=>p.photo_path).map(async p=>{
+photoSignedUrls[p.id]=await signedPhotoUrl(p.photo_path);
+}));
+
+updateStats();
+await renderPlayers();
+}
+
+function findPlayer(id){return players.find(p=>p.id===id)}
+
+async function handleAction(action,id){
+const p=findPlayer(id);
+if(!p)return;
+
+if(action==="copy"){
+if(!p.photo_path){toast("No photo uploaded.");return}
+await copyText(publicPhotoUrl(p.photo_path));
+return;
+}
+
+if(action==="preview"||action==="view"){showView(p);return}
+if(action==="edit"){openEdit(p);return}
+
+if(action==="approve"||action==="reject"){
+const nextStatus=action==="approve"?"approved":"rejected";
+const isApprove=action==="approve";
+
+const ok=await askConfirm({
+title:isApprove?"Approve Player?":"Reject Player?",
+message:`Are you sure you want to ${isApprove?"approve":"reject"} <strong>${esc(p.full_name)}</strong>?`,
+kind:isApprove?"approve":"reject",
+acceptText:isApprove?"YES, APPROVE":"YES, REJECT"
+});
+
+if(!ok)return;
+
+const {error}=await db.from("players").update({
+status:nextStatus,
+updated_at:new Date().toISOString()
+}).eq("id",p.id);
+
+if(error){toast("Status update failed: "+error.message);return}
+toast("Player "+nextStatus+" successfully.");
+await loadPlayers();
+return;
+}
+
+if(action==="delete"){
+const ok=await askConfirm({
+title:"Delete Player?",
+message:`You are about to delete <strong>${esc(p.full_name)}</strong>. This action cannot be undone.`,
+kind:"delete",
+acceptText:"YES, DELETE"
+});
+
+if(!ok)return;
+
+const {error}=await db.from("players").delete().eq("id",p.id);
+if(error){toast("Delete failed: "+error.message);return}
+
+if(p.photo_path){
+const {error:storageError}=await db.storage.from(BUCKET).remove([p.photo_path]);
+if(storageError)console.warn(storageError.message);
+}
+
+toast("Player deleted.");
+await loadPlayers();
+}
+}
+
+async function showView(p){
+$("viewContent").innerHTML=`
+<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+<div>
+<img id="modalPhoto" class="photo-preview" alt="Player photo">
+<div class="photo-tools">
+<button class="btn dark" id="openPhotoBtn">OPEN PHOTO</button>
+<button class="btn green" id="copyPhotoBtn">COPY PHOTO LINK</button>
+</div>
+</div>
+<div style="flex:1;min-width:220px;line-height:1.9;font-size:13px">
+<h3 style="color:var(--gold);font-size:20px;margin-bottom:8px">${esc(p.full_name)}</h3>
+<div><b>Player Code:</b> ${esc(p.player_code??"—")}</div>
+<div><b>Father:</b> ${esc(p.father_name||"—")}</div>
+<div><b>Mobile:</b> ${esc(p.mobile)}</div>
+<div><b>DOB:</b> ${esc(p.date_of_birth||"—")}</div>
+<div><b>Position:</b> ${esc(p.position)}</div>
+<div><b>Batting:</b> ${esc(p.batting_style||"—")}</div>
+<div><b>Bowling:</b> ${esc(p.bowling_style||"—")}</div>
+<div><b>Status:</b> ${esc(p.status)}</div>
+<div><b>Address:</b> ${esc(p.address)}</div>
+<div><b>Additional:</b> ${esc(p.additional_info||"—")}</div>
+</div></div>`;
+
+const signed=await signedPhotoUrl(p.photo_path);
+const pub=publicPhotoUrl(p.photo_path);
+
+if(signed)$("modalPhoto").src=signed;
+else $("modalPhoto").alt="Photo preview unavailable";
+
+$("openPhotoBtn").onclick=()=>{if(signed)window.open(signed,"_blank");else toast("Photo preview unavailable.")};
+$("copyPhotoBtn").onclick=()=>{if(pub)copyText(pub);else toast("No photo link available.")};
+$("viewModal").classList.remove("hidden");
+}
+
+function openEdit(p){
+$("editId").value=p.id;
+$("editName").value=p.full_name||"";
+$("editFather").value=p.father_name||"";
+$("editMobile").value=p.mobile||"";
+$("editDob").value=p.date_of_birth||"";
+$("editAddress").value=p.address||"";
+$("editPosition").value=p.position||"Batsman";
+$("editStatus").value=p.status||"pending";
+$("editBatting").value=p.batting_style||"";
+$("editBowling").value=p.bowling_style||"";
+$("editInfo").value=p.additional_info||"";
+$("editModal").classList.remove("hidden");
+}
+
+$("editForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const id=$("editId").value;
+const btn=$("saveEditBtn");
+const mobile=$("editMobile").value.trim();
+
+if(!/^[0-9]{10}$/.test(mobile)){toast("Enter a valid 10-digit mobile number.");return}
+
+btn.disabled=true;
+btn.textContent="SAVING...";
+
+const update={
+full_name:$("editName").value.trim(),
+father_name:$("editFather").value.trim()||null,
+mobile:mobile,
+date_of_birth:$("editDob").value||null,
+address:$("editAddress").value.trim(),
+position:$("editPosition").value,
+status:$("editStatus").value,
+batting_style:$("editBatting").value||null,
+bowling_style:$("editBowling").value||null,
+additional_info:$("editInfo").value.trim()||null,
+updated_at:new Date().toISOString()
+};
+
+const {error}=await db.from("players").update(update).eq("id",id);
+btn.disabled=false;
+btn.textContent="SAVE CHANGES";
+
+if(error){toast("Update failed: "+error.message);return}
+closeModal("editModal");
+toast("Player updated.");
+await loadPlayers();
+});
+
 $("searchInput").addEventListener("input",renderPlayers);
 $("positionFilter").addEventListener("change",renderPlayers);
 $("sortFilter").addEventListener("change",renderPlayers);
 $("refreshBtn").addEventListener("click",loadPlayers);
-document.querySelectorAll(".nav[data-filter]").forEach(b=>b.addEventListener("click",()=>{
-  currentFilter=b.dataset.filter;
-  document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n===b));
-  renderPlayers();
-}));
+
+document.querySelectorAll(".nav[data-filter]").forEach(btn=>{
+btn.addEventListener("click",()=>{
+currentFilter=btn.dataset.filter;
+document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n===btn));
+renderPlayers();
+});
+});
+
 $("csvBtn").addEventListener("click",()=>{
-  const rows=filteredPlayers();
-  if(!rows.length){toast("No player records to export.");return}
-  const columns=["player_code","full_name","father_name","mobile","date_of_birth","address","position","batting_style","bowling_style","status","additional_info","created_at"];
-  const csv=[columns.join(","),...rows.map(p=>columns.map(k=>`"${String(p[k]??"").replace(/"/g,'""')}"`).join(","))].join("\r\n");
-  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="saheb-cup-season-3-players.csv";a.click();URL.revokeObjectURL(a.href);
+const rows=filteredPlayers();
+if(!rows.length){toast("No player records to export.");return}
+
+const columns=["player_code","full_name","father_name","mobile","date_of_birth","address","position","batting_style","bowling_style","status","additional_info","created_at"];
+const csv=[columns.join(","),...rows.map(p=>columns.map(k=>`"${String(p[k]??"").replace(/"/g,'""')}"`).join(","))].join("\r\n");
+const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="saheb-cup-season-3-players.csv";
+a.click();
+URL.revokeObjectURL(a.href);
 });
+
 $("logoutBtn").addEventListener("click",async()=>{
-  await db.auth.signOut();window.location.replace("admin-login.html");
+await db.auth.signOut();
+window.location.replace("admin-login.html");
 });
+
 async function init(){
-  const {data:{session},error}=await db.auth.getSession();
-  if(error||!session){window.location.replace("admin-login.html");return}
-  const {data:isAdmin,error:adminError}=await db.rpc("is_saheb_admin");
-  if(adminError||isAdmin!==true){await db.auth.signOut();window.location.replace("admin-login.html");return}
-  await loadPlayers();
+const {data:{session},error}=await db.auth.getSession();
+if(error||!session){window.location.replace("admin-login.html");return}
+
+const {data:isAdmin,error:adminError}=await db.rpc("is_saheb_admin");
+if(adminError||isAdmin!==true){
+await db.auth.signOut();
+window.location.replace("admin-login.html");
+return;
+}
+await loadPlayers();
 }
 init();
 </script>
