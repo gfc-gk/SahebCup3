@@ -1,0 +1,742 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saheb Cup Season 3 | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#07150f;--panel:#10271c;--gold:#e9b943;
+--muted:#aab8ae;--line:#294536;
+}
+body{font-family:Arial;background:var(--bg);color:#fff;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{
+background:#0a1d13;border-bottom:1px solid var(--line);
+padding:18px 25px;display:flex;justify-content:space-between;
+align-items:center;gap:12px;flex-wrap:wrap
+}
+.brand{font-weight:900;letter-spacing:1px}
+.brand span{color:var(--gold)}
+.btn{border:0;border-radius:7px;padding:10px 13px;font-size:12px;font-weight:bold}
+.gold{background:var(--gold);color:#111}
+.green{background:#176b43;color:white}
+.dark{background:#1b3828;color:white;border:1px solid #45634f}
+.danger{background:#6b2929;color:white}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:90vh}
+.sidebar{background:#0b2016;padding:20px 12px;border-right:1px solid var(--line)}
+.nav{
+width:100%;text-align:left;background:transparent;color:#ddd;
+border:0;padding:13px;border-radius:7px;margin:3px 0;font-weight:bold
+}
+.nav.active,.nav:hover{background:#193b28;color:var(--gold)}
+.main{padding:25px;min-width:0;max-width:1500px;width:100%;margin:auto}
+.heading{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.heading h1{font-size:25px;margin-bottom:7px}
+.heading p{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:17px}
+.stat small{color:var(--muted);font-size:11px;font-weight:bold}
+.stat strong{display:block;color:var(--gold);font-size:27px;margin-top:10px}
+.notice{background:#332b15;border:1px solid #806b2d;color:#f8dfa0;padding:12px;border-radius:8px;font-size:12px;line-height:1.5;margin-bottom:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar input,.toolbar select,.field input,.field select,.field textarea{
+background:#081b11;border:1px solid #345441;color:white;
+border-radius:7px;padding:11px;outline:none
+}
+.toolbar input{flex:1;min-width:180px}
+.table-wrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}
+th{color:#d9bd69;background:#0c2116;font-size:10px}
+.player{display:flex;align-items:center;gap:10px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#294536}
+.player small{display:block;color:var(--muted);margin-top:4px}
+.status{padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold;text-transform:uppercase}
+.pending{background:#55451c;color:#ffe29a}
+.approved{background:#17482d;color:#aaffc2}
+.rejected{background:#542727;color:#ffc0c0}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.mini{padding:7px 8px;font-size:10px}
+.empty,.loading{text-align:center;padding:30px;color:var(--muted)}
+.hidden{display:none!important}
+.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:15px;z-index:20}
+.modal{background:#10271c;border:1px solid #45634f;border-radius:13px;width:min(680px,100%);max-height:90vh;overflow:auto;padding:22px}
+.modal-head{display:flex;justify-content:space-between;margin-bottom:18px}
+.modal-head h2{color:var(--gold);font-size:19px}
+.close{background:none;color:white;border:0;font-size:25px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field label{display:block;font-size:11px;font-weight:bold;margin-bottom:6px;color:#c3d0c7}
+.field input,.field select,.field textarea{width:100%}
+.field textarea{min-height:75px}
+.full{grid-column:1/-1}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.photo-preview{width:120px;height:120px;object-fit:cover;border-radius:10px;border:2px solid var(--gold);background:#07150f}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17482d;color:white;padding:12px 18px;border-radius:8px;display:none;z-index:50;font-size:13px}
+@media(max-width:850px){
+.layout{grid-template-columns:1fr}
+.sidebar{display:flex;overflow:auto;padding:8px}
+.nav{white-space:nowrap;width:auto}
+.stats{grid-template-columns:repeat(2,1fr)}
+.main{padding:15px}
+}
+@media(max-width:520px){
+.form-grid{grid-template-columns:1fr}
+.full{grid-column:auto}
+.topbar{padding:14px}
+.heading h1{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+<div class="brand"><span>SAHEB CUP</span> SEASON 3</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn dark" onclick="window.open('index.html','_blank')">PREVIEW REGISTRATION</button>
+<button class="btn danger" id="logoutBtn">LOGOUT</button>
+</div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+<button class="nav active" data-filter="all">▦ All Players</button>
+<button class="nav" data-filter="pending">◷ Pending</button>
+<button class="nav" data-filter="approved">✓ Approved</button>
+<button class="nav" data-filter="rejected">✕ Rejected</button>
+</aside>
+
+<main class="main">
+
+<div class="heading">
+<div>
+<h1>Player Management</h1>
+<p>Manage player registrations and photo links.</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn dark" id="refreshBtn">↻ REFRESH</button>
+<button class="btn gold" id="csvBtn">EXPORT CSV</button>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat"><small>TOTAL PLAYERS</small><strong id="totalCount">0</strong></div>
+<div class="stat"><small>PENDING</small><strong id="pendingCount">0</strong></div>
+<div class="stat"><small>APPROVED</small><strong id="approvedCount">0</strong></div>
+<div class="stat"><small>REJECTED</small><strong id="rejectedCount">0</strong></div>
+</div>
+
+<div class="notice">
+<b>Photo Link:</b> Preview uses a temporary secure link. COPY PHOTO LINK creates a permanent Public URL. For that URL to work in your Auction Platform, the player-photos Storage bucket must be Public. Anyone with the URL may then view those photos. Only publish photos with appropriate permission.
+</div>
+
+<div class="toolbar">
+<input id="searchInput" type="search" placeholder="Search player name, mobile, code...">
+<select id="positionFilter">
+<option value="">All Positions</option>
+<option>Batsman</option>
+<option>Bowler</option>
+<option>All-rounder</option>
+<option>Wicket Keeper</option>
+</select>
+<select id="sortFilter">
+<option value="newest">Newest First</option>
+<option value="oldest">Oldest First</option>
+<option value="name">Name A-Z</option>
+</select>
+</div>
+
+<div class="table-wrap">
+<div id="loading" class="loading">Loading players...</div>
+<table id="playersTable" class="hidden">
+<thead>
+<tr>
+<th>PLAYER</th>
+<th>CODE</th>
+<th>MOBILE</th>
+<th>POSITION</th>
+<th>STATUS</th>
+<th>PHOTO LINK</th>
+<th>ACTIONS</th>
+</tr>
+</thead>
+<tbody id="playersBody"></tbody>
+</table>
+<div id="empty" class="empty hidden">No players found.</div>
+</div>
+
+</main>
+</div>
+
+<div id="viewModal" class="overlay hidden">
+<div class="modal">
+<div class="modal-head">
+<h2>PLAYER DETAILS & PHOTO</h2>
+<button class="close" onclick="closeModal('viewModal')">×</button>
+</div>
+<div id="viewContent"></div>
+</div>
+</div>
+
+<div id="editModal" class="overlay hidden">
+<div class="modal">
+<div class="modal-head">
+<h2>EDIT PLAYER</h2>
+<button class="close" onclick="closeModal('editModal')">×</button>
+</div>
+
+<form id="editForm">
+<input type="hidden" id="editId">
+
+<div class="form-grid">
+
+<div class="field">
+<label>Full Name *</label>
+<input id="editName" maxlength="100" required>
+</div>
+
+<div class="field">
+<label>Father's Name</label>
+<input id="editFather" maxlength="100">
+</div>
+
+<div class="field">
+<label>Mobile *</label>
+<input id="editMobile" maxlength="10" pattern="[0-9]{10}" required>
+</div>
+
+<div class="field">
+<label>Date of Birth</label>
+<input id="editDob" type="date">
+</div>
+
+<div class="field full">
+<label>Address *</label>
+<textarea id="editAddress" maxlength="500" required></textarea>
+</div>
+
+<div class="field">
+<label>Position</label>
+<select id="editPosition">
+<option>Batsman</option>
+<option>Bowler</option>
+<option>All-rounder</option>
+<option>Wicket Keeper</option>
+</select>
+</div>
+
+<div class="field">
+<label>Status</label>
+<select id="editStatus">
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+</select>
+</div>
+
+<div class="field">
+<label>Batting Style</label>
+<select id="editBatting">
+<option value="">Select</option>
+<option>Right Hand</option>
+<option>Left Hand</option>
+</select>
+</div>
+
+<div class="field">
+<label>Bowling Style</label>
+<select id="editBowling">
+<option value="">Select</option>
+<option>Right Arm Fast</option>
+<option>Left Arm Fast</option>
+<option>Right Arm Medium</option>
+<option>Left Arm Medium</option>
+<option>Right Arm Spin</option>
+<option>Left Arm Spin</option>
+<option>Not Applicable</option>
+</select>
+</div>
+
+<div class="field full">
+<label>Additional Information</label>
+<textarea id="editInfo" maxlength="1000"></textarea>
+</div>
+
+</div>
+
+<div class="modal-actions">
+<button type="button" class="btn dark" onclick="closeModal('editModal')">CANCEL</button>
+<button type="submit" class="btn gold" id="saveEditBtn">SAVE CHANGES</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+// SUPABASE CONFIGURATION
+
+const SUPABASE_URL = "https://iockdtsihfruxhlcuauv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_wy1lKGOXAc6z4XZeiXVgLw_s9Wu7s3D";
+const BUCKET = "player-photos";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_ANON_KEY
+);
+
+let players = [];
+let currentFilter = "all";
+
+const $ = id => document.getElementById(id);
+
+function toast(text){
+const el=$("toast");
+el.textContent=text;
+el.style.display="block";
+clearTimeout(toast.timer);
+toast.timer=setTimeout(()=>el.style.display="none",3000);
+}
+
+function esc(value){
+return String(value ?? "").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function closeModal(id){
+$(id).classList.add("hidden");
+}
+
+// Permanent URL - requires Public Storage bucket
+
+function publicPhotoUrl(path){
+if(!path)return "";
+return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+// Temporary URL for private-bucket preview
+
+async function signedPhotoUrl(path){
+if(!path)return "";
+const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,3600);
+if(error)return "";
+return data?.signedUrl || "";
+}
+
+async function copyText(value){
+try{
+await navigator.clipboard.writeText(value);
+toast("Photo link copied successfully!");
+}catch(error){
+window.prompt("Copy this Photo Link:",value);
+}
+}
+
+function filteredPlayers(){
+
+const q=$("searchInput").value.trim().toLowerCase();
+const pos=$("positionFilter").value;
+const sort=$("sortFilter").value;
+
+let list=players.filter(p=>{
+
+const statusMatch=currentFilter==="all" || p.status===currentFilter;
+const positionMatch=!pos || p.position===pos;
+
+const text=[
+p.full_name,p.mobile,p.player_code,p.father_name,p.address
+].join(" ").toLowerCase();
+
+return statusMatch && positionMatch && text.includes(q);
+
+});
+
+if(sort==="oldest"){
+list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+}else if(sort==="name"){
+list.sort((a,b)=>(a.full_name||"").localeCompare(b.full_name||""));
+}else{
+list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+}
+
+return list;
+}
+
+function updateStats(){
+$("totalCount").textContent=players.length;
+$("pendingCount").textContent=players.filter(p=>p.status==="pending").length;
+$("approvedCount").textContent=players.filter(p=>p.status==="approved").length;
+$("rejectedCount").textContent=players.filter(p=>p.status==="rejected").length;
+}
+
+async function renderPlayers(){
+
+const list=filteredPlayers();
+
+$("loading").classList.add("hidden");
+$("playersTable").classList.toggle("hidden",list.length===0);
+$("empty").classList.toggle("hidden",list.length!==0);
+
+const tbody=$("playersBody");
+tbody.innerHTML="";
+
+for(const p of list){
+
+const tr=document.createElement("tr");
+
+const signed=p.photo_path ? await signedPhotoUrl(p.photo_path) : "";
+
+tr.innerHTML=`
+<td>
+<div class="player">
+<img class="avatar" src="${esc(signed)}" alt="Photo"
+onerror="this.style.visibility='hidden'">
+<div>
+<b>${esc(p.full_name)}</b>
+<small>${esc(p.position||"")}</small>
+</div>
+</div>
+</td>
+
+<td>${esc(p.player_code??"—")}</td>
+<td>${esc(p.mobile)}</td>
+<td>${esc(p.position)}</td>
+
+<td>
+<span class="status ${esc(p.status)}">${esc(p.status)}</span>
+</td>
+
+<td>
+<div class="actions">
+<button class="btn mini dark" data-action="preview" data-id="${esc(p.id)}">PREVIEW</button>
+<button class="btn mini green" data-action="copy" data-id="${esc(p.id)}">COPY LINK</button>
+</div>
+</td>
+
+<td>
+<div class="actions">
+<button class="btn mini dark" data-action="view" data-id="${esc(p.id)}">VIEW</button>
+<button class="btn mini gold" data-action="edit" data-id="${esc(p.id)}">EDIT</button>
+<button class="btn mini danger" data-action="delete" data-id="${esc(p.id)}">DELETE</button>
+</div>
+</td>
+`;
+
+tbody.appendChild(tr);
+
+}
+
+tbody.querySelectorAll("button[data-action]").forEach(btn=>{
+btn.addEventListener("click",()=>{
+handleAction(btn.dataset.action,btn.dataset.id);
+});
+});
+
+}
+
+async function loadPlayers(){
+
+$("loading").classList.remove("hidden");
+$("playersTable").classList.add("hidden");
+$("empty").classList.add("hidden");
+
+const {data,error}=await db
+.from("players")
+.select("*")
+.order("created_at",{ascending:false})
+.range(0,4999);
+
+if(error){
+$("loading").textContent="Could not load players: "+error.message;
+return;
+}
+
+players=data||[];
+
+updateStats();
+await renderPlayers();
+
+}
+
+function findPlayer(id){
+return players.find(p=>p.id===id);
+}
+
+async function handleAction(action,id){
+
+const p=findPlayer(id);
+if(!p)return;
+
+if(action==="copy"){
+
+if(!p.photo_path){
+toast("No photo uploaded.");
+return;
+}
+
+const url=publicPhotoUrl(p.photo_path);
+await copyText(url);
+return;
+
+}
+
+if(action==="preview" || action==="view"){
+showView(p);
+return;
+}
+
+if(action==="edit"){
+openEdit(p);
+return;
+}
+
+if(action==="delete"){
+
+if(!confirm("Delete "+p.full_name+"? This cannot be undone."))return;
+
+const {error}=await db.from("players").delete().eq("id",p.id);
+
+if(error){
+toast("Delete failed: "+error.message);
+return;
+}
+
+if(p.photo_path){
+const {error:storageError}=await db.storage.from(BUCKET).remove([p.photo_path]);
+if(storageError)console.warn(storageError.message);
+}
+
+toast("Player deleted.");
+await loadPlayers();
+
+}
+
+}
+
+async function showView(p){
+
+$("viewContent").innerHTML=`
+<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+
+<div>
+<img id="modalPhoto" class="photo-preview" alt="Player Photo">
+
+<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+<button class="btn dark" id="openPhotoBtn">OPEN PHOTO</button>
+<button class="btn green" id="copyPhotoBtn">COPY PHOTO LINK</button>
+</div>
+</div>
+
+<div style="flex:1;min-width:220px;line-height:1.9;font-size:13px">
+
+<h3 style="color:var(--gold);font-size:20px">
+${esc(p.full_name)}
+</h3>
+
+<div><b>Player Code:</b> ${esc(p.player_code??"—")}</div>
+<div><b>Father:</b> ${esc(p.father_name||"—")}</div>
+<div><b>Mobile:</b> ${esc(p.mobile)}</div>
+<div><b>Date of Birth:</b> ${esc(p.date_of_birth||"—")}</div>
+<div><b>Position:</b> ${esc(p.position)}</div>
+<div><b>Batting:</b> ${esc(p.batting_style||"—")}</div>
+<div><b>Bowling:</b> ${esc(p.bowling_style||"—")}</div>
+<div><b>Status:</b> ${esc(p.status)}</div>
+<div><b>Address:</b> ${esc(p.address)}</div>
+<div><b>Additional:</b> ${esc(p.additional_info||"—")}</div>
+
+</div>
+</div>
+`;
+
+const signed=await signedPhotoUrl(p.photo_path);
+const pub=publicPhotoUrl(p.photo_path);
+
+if(signed){
+$("modalPhoto").src=signed;
+}else{
+$("modalPhoto").alt="Photo preview unavailable. Check Storage permissions.";
+}
+
+$("openPhotoBtn").onclick=()=>{
+if(signed)window.open(signed,"_blank");
+else toast("Photo preview unavailable.");
+};
+
+$("copyPhotoBtn").onclick=()=>{
+if(pub)copyText(pub);
+else toast("No photo link available.");
+};
+
+$("viewModal").classList.remove("hidden");
+
+}
+
+function openEdit(p){
+
+$("editId").value=p.id;
+$("editName").value=p.full_name||"";
+$("editFather").value=p.father_name||"";
+$("editMobile").value=p.mobile||"";
+$("editDob").value=p.date_of_birth||"";
+$("editAddress").value=p.address||"";
+$("editPosition").value=p.position||"Batsman";
+$("editStatus").value=p.status||"pending";
+$("editBatting").value=p.batting_style||"";
+$("editBowling").value=p.bowling_style||"";
+$("editInfo").value=p.additional_info||"";
+
+$("editModal").classList.remove("hidden");
+
+}
+
+$("editForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+const id=$("editId").value;
+const btn=$("saveEditBtn");
+
+const mobile=$("editMobile").value.trim();
+
+if(!/^[0-9]{10}$/.test(mobile)){
+toast("Enter a valid 10-digit mobile number.");
+return;
+}
+
+btn.disabled=true;
+btn.textContent="SAVING...";
+
+const update={
+
+full_name:$("editName").value.trim(),
+father_name:$("editFather").value.trim()||null,
+mobile:mobile,
+date_of_birth:$("editDob").value||null,
+address:$("editAddress").value.trim(),
+position:$("editPosition").value,
+status:$("editStatus").value,
+batting_style:$("editBatting").value||null,
+bowling_style:$("editBowling").value||null,
+additional_info:$("editInfo").value.trim()||null,
+updated_at:new Date().toISOString()
+
+};
+
+const {error}=await db.from("players").update(update).eq("id",id);
+
+btn.disabled=false;
+btn.textContent="SAVE CHANGES";
+
+if(error){
+toast("Update failed: "+error.message);
+return;
+}
+
+closeModal("editModal");
+toast("Player updated successfully.");
+await loadPlayers();
+
+});
+
+$("searchInput").addEventListener("input",renderPlayers);
+$("positionFilter").addEventListener("change",renderPlayers);
+$("sortFilter").addEventListener("change",renderPlayers);
+$("refreshBtn").addEventListener("click",loadPlayers);
+
+document.querySelectorAll(".nav[data-filter]").forEach(btn=>{
+
+btn.addEventListener("click",()=>{
+
+currentFilter=btn.dataset.filter;
+
+document.querySelectorAll(".nav").forEach(n=>{
+n.classList.toggle("active",n===btn);
+});
+
+renderPlayers();
+
+});
+
+});
+
+$("csvBtn").addEventListener("click",()=>{
+
+const rows=filteredPlayers();
+
+if(!rows.length){
+toast("No player records to export.");
+return;
+}
+
+const columns=[
+"player_code","full_name","father_name","mobile",
+"date_of_birth","address","position","batting_style",
+"bowling_style","status","additional_info","created_at"
+];
+
+const csv=[
+columns.join(","),
+...rows.map(p=>columns.map(k=>
+`"${String(p[k]??"").replace(/"/g,'""')}"`
+).join(","))
+].join("\r\n");
+
+const blob=new Blob(["\uFEFF"+csv],{
+type:"text/csv;charset=utf-8"
+});
+
+const a=document.createElement("a");
+const url=URL.createObjectURL(blob);
+
+a.href=url;
+a.download="saheb-cup-season-3-players.csv";
+a.click();
+
+URL.revokeObjectURL(url);
+
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+await db.auth.signOut();
+window.location.replace("admin-login.html");
+});
+
+// ADMIN LOGIN CHECK
+
+async function init(){
+
+const {data:{session},error}=await db.auth.getSession();
+
+if(error || !session){
+window.location.replace("admin-login.html");
+return;
+}
+
+const {data:isAdmin,error:adminError}=await db.rpc("is_saheb_admin");
+
+if(adminError || isAdmin!==true){
+await db.auth.signOut();
+window.location.replace("admin-login.html");
+return;
+}
+
+await loadPlayers();
+
+}
+
+init();
+
+</script>
+
+</body>
+</html>
