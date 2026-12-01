@@ -80,6 +80,30 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 .confirm-actions{display:flex;justify-content:center;gap:10px}
 .confirm-actions button{min-width:115px;padding:12px 16px}
 @keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* REGISTRATION CONTROL */
+.registration-control{
+background:linear-gradient(135deg,#102d1e,#0b2116);
+border:1px solid #456b4e;
+border-radius:12px;
+padding:20px;
+margin-bottom:22px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:18px;
+flex-wrap:wrap;
+}
+.registration-control h2{color:var(--gold);font-size:17px;margin-bottom:7px}
+.registration-control p{color:var(--muted);font-size:12px;line-height:1.6}
+.registration-status{display:inline-block;margin-top:10px;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:900;letter-spacing:1px}
+.registration-status.active{background:#17482d;color:#aaffc2;border:1px solid #398653}
+.registration-status.inactive{background:#542727;color:#ffc0c0;border:1px solid #a95454}
+.registration-toggle{min-width:175px;padding:13px 18px;border:0;border-radius:8px;font-size:12px;font-weight:900;letter-spacing:.5px}
+.registration-toggle.active{background:#8a3030;color:white}
+.registration-toggle.inactive{background:#176b43;color:white}
+.registration-toggle:disabled{opacity:.5;cursor:not-allowed}
+
 @media(max-width:850px){
 .layout{grid-template-columns:1fr}
 .sidebar{display:flex;gap:5px;overflow:auto;padding:10px}
@@ -99,6 +123,8 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 .field.full{grid-column:auto}
 .heading h1{font-size:21px}
 .confirm-actions button{min-width:0;flex:1}
+.registration-control{padding:15px}
+.registration-toggle{width:100%}
 }
 </style>
 </head>
@@ -141,6 +167,19 @@ th{color:#d9bd69;background:#0c2116;font-size:10px;letter-spacing:1px}
 <div class="stat"><small>APPROVED</small><strong id="approvedCount">—</strong></div>
 <div class="stat"><small>REJECTED</small><strong id="rejectedCount">—</strong></div>
 </div>
+
+<!-- REGISTRATION CONTROL -->
+<section class="registration-control">
+<div>
+<h2>🏏 PLAYER REGISTRATION CONTROL</h2>
+<p>Control whether players can submit new registrations.<br>
+Activate or temporarily close registration anytime.</p>
+<div id="registrationStatus" class="registration-status">CHECKING STATUS...</div>
+</div>
+<div>
+<button id="registrationToggleBtn" class="registration-toggle" disabled>LOADING...</button>
+</div>
+</section>
 
 <div class="notice">
 <b>Permanent Photo Link:</b>
@@ -285,6 +324,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let players=[];
 let currentFilter="all";
 let photoPublicUrls={};
+let registrationActive=true;
 
 const $=id=>document.getElementById(id);
 
@@ -298,11 +338,7 @@ toast.timer=setTimeout(()=>el.style.display="none",3200);
 
 function esc(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 }
 
@@ -310,7 +346,148 @@ function closeModal(id){
 $(id).classList.add("hidden");
 }
 
+/* REGISTRATION CONTROL */
+
+function updateRegistrationControl(){
+
+const statusEl=$("registrationStatus");
+const toggleBtn=$("registrationToggleBtn");
+
+if(registrationActive){
+
+statusEl.textContent="● REGISTRATION ACTIVE";
+statusEl.className="registration-status active";
+toggleBtn.textContent="DEACTIVATE REGISTRATION";
+toggleBtn.className="registration-toggle active";
+
+}else{
+
+statusEl.textContent="● REGISTRATION DEACTIVATED";
+statusEl.className="registration-status inactive";
+toggleBtn.textContent="ACTIVATE REGISTRATION";
+toggleBtn.className="registration-toggle inactive";
+
+}
+
+toggleBtn.disabled=false;
+
+}
+
+async function loadRegistrationSetting(){
+
+const statusEl=$("registrationStatus");
+const toggleBtn=$("registrationToggleBtn");
+
+statusEl.textContent="CHECKING STATUS...";
+statusEl.className="registration-status";
+toggleBtn.disabled=true;
+toggleBtn.textContent="LOADING...";
+
+const {data,error}=await db
+.from("site_settings")
+.select("registration_active")
+.eq("id",1)
+.single();
+
+if(error||!data){
+
+registrationActive=false;
+
+statusEl.textContent="STATUS UNAVAILABLE";
+statusEl.className="registration-status inactive";
+toggleBtn.textContent="RETRY";
+toggleBtn.className="registration-toggle inactive";
+toggleBtn.disabled=false;
+
+console.error("Registration setting error:",error);
+toast("Could not load registration setting.");
+return false;
+
+}
+
+registrationActive=data.registration_active;
+updateRegistrationControl();
+return true;
+
+}
+
+async function toggleRegistration(){
+
+const btn=$("registrationToggleBtn");
+
+if(btn.disabled)return;
+
+if($("registrationStatus").textContent==="STATUS UNAVAILABLE"){
+
+await loadRegistrationSetting();
+return;
+
+}
+
+const nextState=!registrationActive;
+
+const confirmed=await askConfirm({
+
+title:nextState?"Activate Registration?":"Deactivate Registration?",
+
+message:nextState?
+"Player registration will become <strong>ACTIVE</strong>. Players will be able to submit new registrations.":
+"Player registration will become <strong>DEACTIVATED</strong>. Visitors will see a temporary closure notice.",
+
+kind:nextState?"approve":"reject",
+acceptText:nextState?"YES, ACTIVATE":"YES, DEACTIVATE"
+
+});
+
+if(!confirmed)return;
+
+btn.disabled=true;
+btn.textContent="UPDATING...";
+
+const {data,error}=await db
+.from("site_settings")
+.update({
+registration_active:nextState,
+updated_at:new Date().toISOString()
+})
+.eq("id",1)
+.select("registration_active")
+.single();
+
+if(error||!data){
+
+console.error("Registration update error:",error);
+btn.disabled=false;
+updateRegistrationControl();
+toast("Registration update failed: "+(error?.message||"No setting updated."));
+return;
+
+}
+
+registrationActive=data.registration_active;
+updateRegistrationControl();
+
+await askConfirm({
+
+title:registrationActive?"REGISTRATION ACTIVATED!":"REGISTRATION DEACTIVATED!",
+
+message:registrationActive?
+"Player registration is now <strong>OPEN</strong>. Players can submit their forms.":
+"Player registration is now <strong>TEMPORARILY CLOSED</strong>. Visitors will see the closure notice.",
+
+kind:registrationActive?"approve":"reject",
+acceptText:"GREAT!"
+
+});
+
+toast(registrationActive?
+"Registration activated successfully!":
+"Registration deactivated successfully!");
+
+}
+
 /* NORMALIZE OLD URL OR STORAGE PATH */
+
 function getStoragePath(value){
 
 if(!value)return "";
@@ -328,7 +505,6 @@ const index=url.pathname.indexOf(marker);
 if(index===-1)return "";
 
 path=url.pathname.substring(index+marker.length);
-
 path=path.replace(/^public\//,"");
 path=path.replace(/^sign\//,"");
 path=path.replace(/^authenticated\//,"");
@@ -355,21 +531,19 @@ return "";
 }
 
 /* PERMANENT PUBLIC PHOTO URL */
+
 function publicPhotoUrl(value){
 
 const path=getStoragePath(value);
-
 if(!path)return "";
 
-const {data}=db.storage
-.from(BUCKET)
-.getPublicUrl(path);
-
+const {data}=db.storage.from(BUCKET).getPublicUrl(path);
 return data?.publicUrl||"";
 
 }
 
 /* COPY PERMANENT PHOTO URL */
+
 async function copyPhotoLink(value){
 
 const url=publicPhotoUrl(value);
@@ -384,6 +558,7 @@ await copyText(url);
 }
 
 /* CUSTOM CONFIRMATION */
+
 function askConfirm({title,message,kind="approve",acceptText="CONFIRM"}){
 
 return new Promise(resolve=>{
@@ -466,17 +641,11 @@ const sort=$("sortFilter").value;
 
 let list=players.filter(p=>{
 
-const matchesStatus=
-currentFilter==="all"||p.status===currentFilter;
-
+const matchesStatus=currentFilter==="all"||p.status===currentFilter;
 const matchesPosition=!pos||p.position===pos;
 
 const hay=[
-p.full_name,
-p.mobile,
-p.player_code,
-p.father_name,
-p.address
+p.full_name,p.mobile,p.player_code,p.father_name,p.address
 ].join(" ").toLowerCase();
 
 return matchesStatus&&matchesPosition&&hay.includes(q);
@@ -485,11 +654,9 @@ return matchesStatus&&matchesPosition&&hay.includes(q);
 
 if(sort==="oldest"){
 list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-}
-else if(sort==="name"){
+}else if(sort==="name"){
 list.sort((a,b)=>(a.full_name||"").localeCompare(b.full_name||""));
-}
-else{
+}else{
 list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
 }
 
@@ -525,9 +692,7 @@ const photoUrl=p.photo_path?(photoPublicUrls[p.id]||""):"";
 tr.innerHTML=`
 <td>
 <div class="player">
-<img class="avatar"
-src="${esc(photoUrl)}"
-alt="Player"
+<img class="avatar" src="${esc(photoUrl)}" alt="Player"
 onerror="this.style.visibility='hidden'">
 <div>
 <b>${esc(p.full_name)}</b>
@@ -535,34 +700,25 @@ onerror="this.style.visibility='hidden'">
 </div>
 </div>
 </td>
-
 <td>${esc(p.player_code??"—")}</td>
 <td>${esc(p.mobile)}</td>
 <td>${esc(p.position)}</td>
-
-<td>
-<span class="status ${esc(p.status)}">${esc(p.status)}</span>
-</td>
-
+<td><span class="status ${esc(p.status)}">${esc(p.status)}</span></td>
 <td>
 <div class="actions">
 <button class="btn mini dark" data-action="preview" data-id="${esc(p.id)}">PREVIEW</button>
 <button class="btn mini green" data-action="copy" data-id="${esc(p.id)}">COPY LINK</button>
 </div>
 </td>
-
 <td>
 <div class="actions">
-
 ${p.status==="pending"?`
 <button class="btn mini green" data-action="approve" data-id="${esc(p.id)}">APPROVE</button>
 <button class="btn mini danger" data-action="reject" data-id="${esc(p.id)}">REJECT</button>
 `:""}
-
 <button class="btn mini dark" data-action="view" data-id="${esc(p.id)}">VIEW</button>
 <button class="btn mini gold" data-action="edit" data-id="${esc(p.id)}">EDIT</button>
 <button class="btn mini danger" data-action="delete" data-id="${esc(p.id)}">DELETE</button>
-
 </div>
 </td>
 `;
@@ -572,16 +728,15 @@ tbody.appendChild(tr);
 }
 
 tbody.querySelectorAll("button[data-action]").forEach(btn=>{
-
 btn.addEventListener("click",()=>{
 handleAction(btn.dataset.action,btn.dataset.id);
 });
-
 });
 
 }
 
-/* LOAD PLAYER DATA AND PERMANENT PHOTO URLS */
+/* LOAD PLAYER DATA */
+
 async function loadPlayers(){
 
 $("loading").classList.remove("hidden");
@@ -596,23 +751,17 @@ const {data,error}=await db
 .range(0,4999);
 
 if(error){
-
 $("loading").textContent="Could not load players: "+error.message;
 return;
-
 }
 
 players=data||[];
 photoPublicUrls={};
 
 for(const p of players){
-
 if(p.photo_path){
-
 photoPublicUrls[p.id]=publicPhotoUrl(p.photo_path);
-
 }
-
 }
 
 updateStats();
@@ -625,6 +774,7 @@ return players.find(p=>p.id===id);
 }
 
 /* PLAYER ACTIONS */
+
 async function handleAction(action,id){
 
 const p=findPlayer(id);
@@ -643,17 +793,13 @@ return;
 }
 
 if(action==="preview"||action==="view"){
-
 showView(p);
 return;
-
 }
 
 if(action==="edit"){
-
 openEdit(p);
 return;
-
 }
 
 if(action==="approve"||action==="reject"){
@@ -662,15 +808,10 @@ const nextStatus=action==="approve"?"approved":"rejected";
 const isApprove=action==="approve";
 
 const ok=await askConfirm({
-
 title:isApprove?"Approve Player?":"Reject Player?",
-
 message:`Are you sure you want to ${isApprove?"approve":"reject"} <strong>${esc(p.full_name)}</strong>?`,
-
 kind:isApprove?"approve":"reject",
-
 acceptText:isApprove?"YES, APPROVE":"YES, REJECT"
-
 });
 
 if(!ok)return;
@@ -684,10 +825,8 @@ updated_at:new Date().toISOString()
 .eq("id",p.id);
 
 if(error){
-
 toast("Status update failed: "+error.message);
 return;
-
 }
 
 toast("Player "+nextStatus+" successfully.");
@@ -699,33 +838,24 @@ return;
 if(action==="delete"){
 
 const ok=await askConfirm({
-
 title:"Delete Player?",
-
 message:`You are about to delete <strong>${esc(p.full_name)}</strong>. This action cannot be undone.`,
-
 kind:"delete",
-
 acceptText:"YES, DELETE"
-
 });
 
 if(!ok)return;
 
-/* DELETE PLAYER RECORD */
 const {error}=await db
 .from("players")
 .delete()
 .eq("id",p.id);
 
 if(error){
-
 toast("Delete failed: "+error.message);
 return;
-
 }
 
-/* DELETE PHOTO FROM STORAGE */
 if(p.photo_path){
 
 const path=getStoragePath(p.photo_path);
@@ -733,9 +863,7 @@ const path=getStoragePath(p.photo_path);
 if(path){
 
 const {error:storageError}=await db
-.storage
-.from(BUCKET)
-.remove([path]);
+.storage.from(BUCKET).remove([path]);
 
 if(storageError){
 console.warn("Photo deletion error:",storageError.message);
@@ -753,6 +881,7 @@ await loadPlayers();
 }
 
 /* PLAYER DETAILS AND PHOTO PREVIEW */
+
 async function showView(p){
 
 const pub=publicPhotoUrl(p.photo_path);
@@ -760,30 +889,16 @@ const pub=publicPhotoUrl(p.photo_path);
 $("viewContent").innerHTML=`
 
 <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
-
 <div>
-
-<img id="modalPhoto"
-class="photo-preview"
-alt="Player photo"
-src="${esc(pub)}">
-
+<img id="modalPhoto" class="photo-preview" alt="Player photo" src="${esc(pub)}">
 <div class="photo-tools">
-
 <button class="btn dark" id="openPhotoBtn">OPEN PHOTO</button>
-
 <button class="btn green" id="copyPhotoBtn">COPY PERMANENT LINK</button>
-
 </div>
-
 </div>
 
 <div style="flex:1;min-width:220px;line-height:1.9;font-size:13px">
-
-<h3 style="color:var(--gold);font-size:20px;margin-bottom:8px">
-${esc(p.full_name)}
-</h3>
-
+<h3 style="color:var(--gold);font-size:20px;margin-bottom:8px">${esc(p.full_name)}</h3>
 <div><b>Player Code:</b> ${esc(p.player_code??"—")}</div>
 <div><b>Father:</b> ${esc(p.father_name||"—")}</div>
 <div><b>Mobile:</b> ${esc(p.mobile)}</div>
@@ -794,7 +909,6 @@ ${esc(p.full_name)}
 <div><b>Status:</b> ${esc(p.status)}</div>
 <div><b>Address:</b> ${esc(p.address)}</div>
 <div><b>Additional:</b> ${esc(p.additional_info||"—")}</div>
-
 </div>
 </div>
 
@@ -802,27 +916,16 @@ ${esc(p.full_name)}
 <b>Permanent Photo URL:</b><br>
 ${esc(pub||"Photo URL unavailable")}
 </div>
-
 `;
 
 $("openPhotoBtn").onclick=()=>{
-
-if(pub){
-window.open(pub,"_blank");
-}else{
-toast("Photo preview unavailable. Check Storage.");
-}
-
+if(pub)window.open(pub,"_blank");
+else toast("Photo preview unavailable. Check Storage.");
 };
 
 $("copyPhotoBtn").onclick=()=>{
-
-if(pub){
-copyPhotoLink(p.photo_path);
-}else{
-toast("No photo link available.");
-}
-
+if(pub)copyPhotoLink(p.photo_path);
+else toast("No photo link available.");
 };
 
 $("viewModal").classList.remove("hidden");
@@ -848,6 +951,7 @@ $("editModal").classList.remove("hidden");
 }
 
 /* SAVE EDIT */
+
 $("editForm").addEventListener("submit",async e=>{
 
 e.preventDefault();
@@ -857,17 +961,14 @@ const btn=$("saveEditBtn");
 const mobile=$("editMobile").value.trim();
 
 if(!/^[0-9]{10}$/.test(mobile)){
-
 toast("Enter a valid 10-digit mobile number.");
 return;
-
 }
 
 btn.disabled=true;
 btn.textContent="SAVING...";
 
 const update={
-
 full_name:$("editName").value.trim(),
 father_name:$("editFather").value.trim()||null,
 mobile:mobile,
@@ -879,7 +980,6 @@ batting_style:$("editBatting").value||null,
 bowling_style:$("editBowling").value||null,
 additional_info:$("editInfo").value.trim()||null,
 updated_at:new Date().toISOString()
-
 };
 
 const {error}=await db
@@ -891,10 +991,8 @@ btn.disabled=false;
 btn.textContent="SAVE CHANGES";
 
 if(error){
-
 toast("Update failed: "+error.message);
 return;
-
 }
 
 closeModal("editModal");
@@ -904,10 +1002,12 @@ await loadPlayers();
 });
 
 /* SEARCH AND FILTER */
+
 $("searchInput").addEventListener("input",renderPlayers);
 $("positionFilter").addEventListener("change",renderPlayers);
 $("sortFilter").addEventListener("change",renderPlayers);
 $("refreshBtn").addEventListener("click",loadPlayers);
+$("registrationToggleBtn").addEventListener("click",toggleRegistration);
 
 document.querySelectorAll(".nav[data-filter]").forEach(btn=>{
 
@@ -926,42 +1026,27 @@ renderPlayers();
 });
 
 /* CSV EXPORT */
+
 $("csvBtn").addEventListener("click",()=>{
 
 const rows=filteredPlayers();
 
 if(!rows.length){
-
 toast("No player records to export.");
 return;
-
 }
 
 const columns=[
-"player_code",
-"full_name",
-"father_name",
-"mobile",
-"date_of_birth",
-"address",
-"position",
-"batting_style",
-"bowling_style",
-"status",
-"additional_info",
-"created_at"
+"player_code","full_name","father_name","mobile",
+"date_of_birth","address","position","batting_style",
+"bowling_style","status","additional_info","created_at"
 ];
 
 const csv=[
-
 columns.join(","),
-
 ...rows.map(p=>
-columns.map(k=>
-`"${String(p[k]??"").replace(/"/g,'""')}"`
-).join(",")
+columns.map(k=>`"${String(p[k]??"").replace(/"/g,'""')}"`).join(",")
 )
-
 ].join("\r\n");
 
 const blob=new Blob(["\uFEFF"+csv],{
@@ -972,60 +1057,52 @@ const a=document.createElement("a");
 a.href=URL.createObjectURL(blob);
 a.download="saheb-cup-season-3-players.csv";
 a.click();
-
 URL.revokeObjectURL(a.href);
 
 });
 
-  /* COPY ADMIN DASHBOARD LINK */
+/* COPY ADMIN DASHBOARD LINK */
+
 $("copyAdminLinkBtn").addEventListener("click",async()=>{
 
 const adminLink=window.location.href;
 
 try{
-
 await navigator.clipboard.writeText(adminLink);
 toast("Admin Dashboard Link Copied Successfully!");
-
 }catch(error){
-
 window.prompt("Copy Admin Dashboard Link:",adminLink);
-
 }
 
 });
 
-  
 /* LOGOUT */
-$("logoutBtn").addEventListener("click",async()=>{
 
+$("logoutBtn").addEventListener("click",async()=>{
 await db.auth.signOut();
 window.location.replace("admin-login.html");
-
 });
 
 /* ADMIN LOGIN CHECK */
+
 async function init(){
 
 const {data:{session},error}=await db.auth.getSession();
 
 if(error||!session){
-
 window.location.replace("admin-login.html");
 return;
-
 }
 
 const {data:isAdmin,error:adminError}=await db.rpc("is_saheb_admin");
 
 if(adminError||isAdmin!==true){
-
 await db.auth.signOut();
 window.location.replace("admin-login.html");
 return;
-
 }
 
+await loadRegistrationSetting();
 await loadPlayers();
 
 }
