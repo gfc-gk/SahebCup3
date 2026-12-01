@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAHEB CUP SEASON 3 | Player Registration</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#07150f;
+  --panel:#10271c;
+  --gold:#e9b943;
+  --text:#f5f5f5;
+  --muted:#aab8ae;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+.hero{
+  min-height:300px;
+  background:
+  linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.25)),
+  url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1400');
+  background-size:cover;
+  background-position:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:35px 15px;
+}
+
+.hero h1{
+  font-size:clamp(34px,7vw,62px);
+  font-weight:900;
+  color:var(--gold);
+  letter-spacing:2px;
+}
+
+.hero h2{
+  font-size:26px;
+  margin:10px 0;
+}
+
+.hero p{
+  color:#ddd;
+  letter-spacing:2px;
+  font-size:12px;
+}
+
+.container{
+  max-width:760px;
+  margin:35px auto;
+  padding:0 15px 40px;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid #294536;
+  border-radius:16px;
+  padding:25px;
+  box-shadow:0 15px 40px #0005;
+}
+
+.heading{
+  text-align:center;
+  margin-bottom:25px;
+}
+
+.heading h2{
+  color:var(--gold);
+  font-size:25px;
+  margin-bottom:8px;
+}
+
+.heading p{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.group{
+  margin-bottom:17px;
+}
+
+label{
+  display:block;
+  margin-bottom:8px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:14px;
+  background:#081b11;
+  border:1px solid #345441;
+  border-radius:8px;
+  color:white;
+  font-size:14px;
+  outline:none;
+}
+
+input:focus,select:focus,textarea:focus{
+  border-color:var(--gold);
+}
+
+input[type=file]{
+  padding:12px;
+}
+
+textarea{
+  min-height:95px;
+  resize:vertical;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.photo-box{
+  text-align:center;
+  border:1px dashed #b38c34;
+  padding:18px;
+  border-radius:10px;
+  background:#0a1c12;
+}
+
+#preview{
+  width:115px;
+  height:115px;
+  object-fit:cover;
+  border-radius:50%;
+  border:3px solid var(--gold);
+  margin-bottom:12px;
+  display:none;
+}
+
+.submit{
+  width:100%;
+  border:none;
+  border-radius:9px;
+  padding:17px;
+  background:var(--gold);
+  color:#151515;
+  font-size:16px;
+  font-weight:900;
+  cursor:pointer;
+  margin-top:12px;
+}
+
+.submit:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+#message{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:9px;
+  text-align:center;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.success{
+  display:block!important;
+  background:#17482d;
+  color:#a9ffbf;
+}
+
+.error{
+  display:block!important;
+  background:#5a2222;
+  color:#ffd0d0;
+}
+
+.footer{
+  text-align:center;
+  padding:25px;
+  color:#85958a;
+  font-size:12px;
+}
+
+@media(max-width:550px){
+  .grid{grid-template-columns:1fr}
+  .card{padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+  <div>
+    <p>OFFICIAL CRICKET TOURNAMENT</p>
+    <h1>SAHEB CUP</h1>
+    <h2>SEASON 3</h2>
+    <p>PLAYER REGISTRATION PORTAL</p>
+  </div>
+</header>
+
+<main class="container">
+<div class="card">
+
+<div class="heading">
+  <h2>PLAYER REGISTRATION</h2>
+  <p>Register yourself for Saheb Cup Season 3</p>
+</div>
+
+<form id="registrationForm">
+
+<div class="group">
+<label>Player Full Name *</label>
+<input type="text" id="name" maxlength="100"
+placeholder="Enter your full name" required>
+</div>
+
+<div class="group">
+<label>Father's Name</label>
+<input type="text" id="father" maxlength="100"
+placeholder="Enter father's name">
+</div>
+
+<div class="grid">
+
+<div class="group">
+<label>Mobile Number *</label>
+<input type="tel" id="mobile"
+placeholder="10 digit mobile number"
+pattern="[0-9]{10}" maxlength="10" required>
+</div>
+
+<div class="group">
+<label>Date of Birth</label>
+<input type="date" id="dob">
+</div>
+
+</div>
+
+<div class="group">
+<label>Full Address *</label>
+<textarea id="address" maxlength="500"
+placeholder="Village, Post Office, District, PIN"
+required></textarea>
+</div>
+
+<div class="group">
+<label>Playing Position *</label>
+<select id="position" required>
+<option value="">Select Position</option>
+<option>Batsman</option>
+<option>Bowler</option>
+<option>All-rounder</option>
+<option>Wicket Keeper</option>
+</select>
+</div>
+
+<div class="grid">
+
+<div class="group">
+<label>Batting Style</label>
+<select id="batting">
+<option value="">Select</option>
+<option>Right Hand</option>
+<option>Left Hand</option>
+</select>
+</div>
+
+<div class="group">
+<label>Bowling Style</label>
+<select id="bowling">
+<option value="">Select</option>
+<option>Right Arm Fast</option>
+<option>Left Arm Fast</option>
+<option>Right Arm Medium</option>
+<option>Left Arm Medium</option>
+<option>Right Arm Spin</option>
+<option>Left Arm Spin</option>
+<option>Not Applicable</option>
+</select>
+</div>
+
+</div>
+
+<div class="group">
+<label>Player Photo *</label>
+
+<div class="photo-box">
+<img id="preview" alt="Player photo preview">
+<p style="color:#bbb;margin-bottom:12px;font-size:13px">
+Upload a clear player photograph
+</p>
+<input type="file" id="photo"
+accept="image/jpeg,image/png,image/webp"
+required>
+<p style="color:#888;font-size:11px;margin-top:10px">
+JPG, PNG or WEBP | Maximum 5 MB
+</p>
+</div>
+</div>
+
+<div class="group">
+<label>Additional Information</label>
+<textarea id="info" maxlength="1000"
+placeholder="Any additional information..."></textarea>
+</div>
+
+<button class="submit" id="submitBtn" type="submit">
+SUBMIT REGISTRATION
+</button>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+</form>
+</div>
+</main>
+
+<footer class="footer">
+© 2026 SAHEB CUP SEASON 3
+<br><br>
+Organized by GFC
+</footer>
+
+<script>
+
+// ==================================
+// SUPABASE CONFIGURATION
+// ==================================
+
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const db = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+// ==================================
+// PHOTO PREVIEW
+// ==================================
+
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("preview");
+
+photoInput.addEventListener("change", function(){
+
+  const file = this.files[0];
+
+  preview.style.display = "none";
+
+  if(!file) return;
+
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if(!allowed.includes(file.type)){
+    alert("Only JPG, PNG and WEBP images allowed.");
+    this.value = "";
+    return;
+  }
+
+  if(file.size > 5 * 1024 * 1024){
+    alert("Photo must be under 5 MB.");
+    this.value = "";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "inline-block";
+});
+
+// ==================================
+// REGISTRATION SUBMIT
+// ==================================
+
+const form = document.getElementById("registrationForm");
+const btn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async function(e){
+
+  e.preventDefault();
+
+  message.className = "";
+  message.style.display = "none";
+
+  const name = document.getElementById("name").value.trim();
+  const father = document.getElementById("father").value.trim();
+  const mobile = document.getElementById("mobile").value.trim();
+  const dob = document.getElementById("dob").value || null;
+  const address = document.getElementById("address").value.trim();
+  const position = document.getElementById("position").value;
+  const batting = document.getElementById("batting").value;
+  const bowling = document.getElementById("bowling").value;
+  const info = document.getElementById("info").value.trim();
+  const file = photoInput.files[0];
+
+  if(!/^[0-9]{10}$/.test(mobile)){
+    showMessage("Please enter a valid 10 digit mobile number.",false);
+    return;
+  }
+
+  if(!file){
+    showMessage("Please upload your player photo.",false);
+    return;
+  }
+
+  if(file.size > 5 * 1024 * 1024){
+    showMessage("Photo must be under 5 MB.",false);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "SUBMITTING...";
+
+  let uploadedPath = null;
+
+  try{
+
+    // Unique photo filename
+    const ext = {
+      "image/jpeg":"jpg",
+      "image/png":"png",
+      "image/webp":"webp"
+    }[file.type];
+
+    if(!ext) throw new Error("Invalid photo format.");
+
+    const uniqueName =
+      crypto.randomUUID() + "." + ext;
+
+    const filePath = "registrations/" + uniqueName;
+
+    // Upload photo
+    const {data:uploadData,error:uploadError} =
+      await db.storage
+      .from("player-photos")
+      .upload(filePath,file,{
+        contentType:file.type,
+        upsert:false
+      });
+
+    if(uploadError) throw uploadError;
+
+    uploadedPath = uploadData.path;
+
+    // Save player details
+    const {data,error} = await db
+      .from("players")
+      .insert([{
+        full_name:name,
+        father_name:father || null,
+        mobile:mobile,
+        address:address,
+        date_of_birth:dob,
+        position:position,
+        batting_style:batting || null,
+        bowling_style:bowling || null,
+        photo_path:uploadedPath,
+        additional_info:info || null,
+        status:"pending"
+      }])
+      .select("player_code")
+      .single();
+
+    if(error) throw error;
+
+    showMessage(
+      "REGISTRATION SUCCESSFUL!<br>" +
+      "Your Player Registration ID: SC3-" +
+      data.player_code +
+      "<br>Your application is pending approval.",
+      true
+    );
+
+    form.reset();
+    preview.style.display = "none";
+
+  }catch(error){
+
+    console.error(error);
+
+    showMessage(
+      "Registration failed. Please try again. " +
+      (error.message || ""),
+      false
+    );
+
+  }finally{
+
+    btn.disabled = false;
+    btn.textContent = "SUBMIT REGISTRATION";
+
+  }
+
+});
+
+function showMessage(text,isSuccess){
+
+  message.className = isSuccess ? "success" : "error";
+  message.innerHTML = text;
+}
+
+</script>
+
+</body>
+</html>
